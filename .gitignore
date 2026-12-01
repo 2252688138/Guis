@@ -8,6 +8,9 @@ dist/
 web/dist/
 web/build.log
 
+# 根目录素材资源（演示视频 / 桌宠 GIF 等，体积大；仅本地保留，由 tools/pet-assets 重新下载）
+/assets/
+
 # 本地子项目（不入库，保留在本机工作区）
 cmd/deepseek/
 cmd/guis-site/
