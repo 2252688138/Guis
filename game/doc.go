@@ -125,7 +125,9 @@
 //
 // # 测试
 //
-// 测试集中在 game/test 子包（package game_test），只使用导出 API；
+// 测试放 game/test 子包（package game_test），只使用导出 API；
+// 该测试包不入仓库（.gitignore 里 /game/test/），随框架发布的只有本包，
+// 要跑那些测试得自带一份 game/test。
 // 内部的摇杆死区、手柄位映射、帧缓冲尺寸等细节由 export_testing.go 的 Test* 桥接暴露，
 // 那些 Test* 符号仅供测试使用，不属于稳定公开 API。
 package game

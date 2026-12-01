@@ -254,6 +254,9 @@ ui.Viewport3D(&ui.Viewport3DOpts{
 | 观测 | `Renderer.Stats()`：`Ms` / `Triangles` / `Pixels` / `Culled` |
 
 基准（开发机，640×360，约 1.5k 三角 + 2 光源）：`go test ./game/test -bench BenchmarkFrame -benchtime 3s`。
+`game/test` 测试包只在开发分支保留、不随仓库发布（已在 `.gitignore` 里屏蔽），
+所以从仓库拉下来的代码里没有这个包；需要跑基准时自建一个 `package game_test` 目录，
+用导出 API 搭一个 1.5k 三角 + 2 光源的场景，`-bench` 即可。
 
 ---
 
