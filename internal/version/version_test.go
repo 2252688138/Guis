@@ -5,7 +5,10 @@
 
 package version
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 type parseCase struct {
 	in              string
@@ -84,5 +87,30 @@ func TestCurrent(t *testing.T) {
 	}
 	if _, _, _, _, err := Parse(Number); err != nil {
 		t.Errorf("默认版本号 %q 不合法：%v", Number, err)
+	}
+}
+
+
+func TestRepos(t *testing.T) {
+	// 仓库地址由构建期注入（-X guis/internal/version.RepoGitHub/RepoGitee），
+	// 默认值必须已经编进二进制，且 GitHub 与 Gitee 两处都指向真实仓库。
+	repos := Repos()
+	if len(repos) != 2 {
+		t.Fatalf("Repos() 应返回 2 个地址，实际 %d 个", len(repos))
+	}
+	for _, r := range repos {
+		if !strings.HasPrefix(r, "https://") {
+			t.Errorf("仓库地址应为 https:// 开头，实际 %q", r)
+		}
+	}
+	if repos[0] == repos[1] {
+		t.Errorf("GitHub 与 Gitee 地址不能相同：%q", repos[0])
+	}
+	info := Current()
+	if info.RepoGitHub != RepoGitHub || info.RepoGitee != RepoGitee {
+		t.Errorf("Current() 未带上仓库地址：%+v", info)
+	}
+	if !strings.Contains(About(), RepoGitee) {
+		t.Errorf("About() 应包含 Gitee 地址：%q", About())
 	}
 }

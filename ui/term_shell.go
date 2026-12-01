@@ -40,6 +40,12 @@ type ShellOptions struct {
 	Cols, Rows int
 	// OnExit 进程退出回调（在后台 goroutine 中执行）。
 	OnExit func(code int)
+	// NoUTF8 关掉控制台 UTF-8 代码页引导（默认开启）。
+	//
+	// Windows 默认 shell 启动时会把控制台代码页切到 65001：ConPTY 按代码页
+	// 解码键盘写入的字节，默认 936(GBK) 会把中文（如极·慧.exe 里的 ·）吃掉。
+	// 只有确实需要 GBK 输出（旧版工具）时才设 true。
+	NoUTF8 bool
 }
 
 // ErrPTYUnsupported 当前平台不支持本地伪终端。

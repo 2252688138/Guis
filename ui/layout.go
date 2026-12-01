@@ -370,14 +370,17 @@ func measureNode(lc *layoutCtx, n *Node, c Constraints, parent *Node) {
 	if st.MaxH > 0 && h > st.MaxH {
 		h = st.MaxH
 	}
-	if w > c.MaxW && c.MaxW > 0 {
+	// 绝对定位子项按 CSS position:absolute 语义允许溢出父框（滑块手柄比轨道宽、
+	// 角标 / 浮标超出卡片等），不能按父宽截断 —— 否则 9px 手柄套在 4px 轨道里会被压成 4px，
+	// 看上去就是「手柄全偏到左侧」。
+	if w > c.MaxW && c.MaxW > 0 && !st.PosAbs {
 		w = c.MaxW
 	}
 	// Wrap/Grid/Masonry 是内容型容器，高度按内容自然伸展（不受父高截断）；
 	// 滚动容器（Scroll）的子项同样按内容自然伸展，否则内容会被截成视口高、无法滚动。
 	content := n.Kind == KWrap || n.Kind == KGrid || n.Kind == KMasonry
 	inScroll := parent != nil && parent.Kind == KScroll
-	if c.MaxH > 0 && h > c.MaxH && !st.Scrollable && !content && !inScroll {
+	if c.MaxH > 0 && h > c.MaxH && !st.Scrollable && !content && !inScroll && !st.PosAbs {
 		h = c.MaxH
 	}
 

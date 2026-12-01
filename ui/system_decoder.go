@@ -395,6 +395,8 @@ func (s *MusicSource) runMusicSysAudio(gen int, pos time.Duration) {
 	if aidx < 0 {
 		return
 	}
+	// 新的一段音频：清空均衡器历史（与 ffmpeg 路径一致）。
+	s.resetEQ()
 
 	for {
 		s.mu.Lock()
@@ -421,6 +423,7 @@ func (s *MusicSource) runMusicSysAudio(gen int, pos time.Duration) {
 		if kind != win32.PacketAudio || len(data) == 0 {
 			continue
 		}
+		s.applyEQ(data, ch, rate)
 		if s.an != nil {
 			s.an.PushPCM(data, ch, rate)
 		}

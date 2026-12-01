@@ -146,6 +146,10 @@ var builtinIcons = []IconDef{
 	{Name: "stop", Label: "停止", Paths: []string{"M6 6h12v12H6z"}},
 	{Name: "volume", Label: "音量", Paths: []string{"M4 9h4l5-4v14l-5-4H4z", "M16 9a4 4 0 0 1 0 6"}},
 	{Name: "volume-x", Label: "静音", Paths: []string{"M4 9h4l5-4v14l-5-4H4z", "M17 9l5 6M22 9l-5 6"}},
+	{Name: "equalizer", Label: "均衡器", Paths: []string{
+		"M6 4v16M12 4v16M18 4v16",
+		"M3.5 9h5M9.5 15h5M15.5 7h5",
+	}},
 	{Name: "music", Label: "音乐", Paths: []string{
 		"M9 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 15V4l9-2v11",
 		"M18 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",

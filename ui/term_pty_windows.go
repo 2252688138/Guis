@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"unsafe"
@@ -103,6 +104,52 @@ func defaultShell() (string, []string) {
 		return cs, nil
 	}
 	return "cmd.exe", nil
+}
+
+// termUTF8BootstrapPS PowerShell 启动引导：把控制台切到 UTF-8 并留在交互模式。
+//
+// 已知限制：Windows PowerShell 5.1 的输入通道会丢掉 U+00B7（·）这类字符
+// （cmd.exe / PowerShell 7 正常），与本引导无关；推荐装 pwsh 7。
+const termUTF8BootstrapPS = "chcp 65001 > $null; " +
+	"try { [Console]::InputEncoding = [Text.Encoding]::UTF8 } catch {}; " +
+	"try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}"
+
+// utf8ShellArgs 给 shell 补上「切 UTF-8 控制台代码页」的启动参数。
+//
+// ConPTY 按控制台的输入代码页解码我们写进去的字节：Windows 默认 936(GBK)，
+// 终端里写中文路径（如 E:\项目\极·慧.exe）会被吃掉字符，Start-Process 于是报
+// 「系统找不到指定的文件」。切到 65001 后输入 / 输出都按 UTF-8 处理，与
+// TermState 的 UTF-8 解析一致。
+//
+// 只处理识别得出的 shell；调用方已经给了 -Command / -File / /c / /k 的就原样
+// 返回 —— 不能再插参数，否则会把人家要跑的脚本冲掉。
+func utf8ShellArgs(app string, args []string) []string {
+	base := strings.ToLower(filepath.Base(app))
+	has := func(want ...string) bool {
+		for _, a := range args {
+			for _, w := range want {
+				if strings.EqualFold(a, w) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	switch {
+	case strings.HasPrefix(base, "pwsh"), strings.HasPrefix(base, "powershell"):
+		if has("-Command", "-c", "-File", "-EncodedCommand") {
+			return args
+		}
+		out := append(make([]string, 0, len(args)+3), args...)
+		return append(out, "-NoExit", "-Command", termUTF8BootstrapPS)
+	case strings.HasPrefix(base, "cmd"):
+		if has("/c", "/k") {
+			return args
+		}
+		out := append(make([]string, 0, len(args)+2), args...)
+		return append(out, "/k", "chcp 65001>nul")
+	}
+	return args
 }
 
 // termEnvVars 下发给子进程的终端能力环境变量。
@@ -246,6 +293,9 @@ func startPTY(cols, rows int, opts ShellOptions) (*TermProc, error) {
 	app, args := opts.Command, opts.Args
 	if app == "" {
 		app, args = defaultShell()
+	}
+	if !opts.NoUTF8 {
+		args = utf8ShellArgs(app, args)
 	}
 	appName, err := windows.UTF16PtrFromString(app)
 	if err != nil {

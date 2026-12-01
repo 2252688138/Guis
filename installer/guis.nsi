@@ -362,7 +362,18 @@ Section "主程序" SEC_MAIN
         !endif
     !endif
 
-    ; 可选：随包外部工具 rg.exe / aria2c.exe（放安装根目录，Agent 探测程序目录）
+    ; 可选：随包外部工具 rg.exe / aria2c.exe + 内置 MCP 服务器 guis-mcp.exe
+    ; （都放安装根目录：Agent 探测程序目录，guis-mcp 由程序首启自动登记到 mcp.json）
+    ; 可选：mac 桌面原生模块（build-deepseek.ps1 传 /DSCRIPT_DIR=<dist\script>）
+    ; Go 侧 pages/mac_desktop_host_windows.go 在 exe 同级 script\ 下找 mac_desktop.dll。
+    !ifdef SCRIPT_DIR
+        !if /FileExists "${SCRIPT_DIR}\mac_desktop.dll"
+            SetOutPath "$INSTDIR\script"
+            File "${SCRIPT_DIR}\mac_desktop.dll"
+            SetOutPath "$INSTDIR"
+        !endif
+    !endif
+
     !ifdef TOOLS_DIR
         SetOutPath "$INSTDIR"
         !if /FileExists "${TOOLS_DIR}\rg.exe"
@@ -370,6 +381,9 @@ Section "主程序" SEC_MAIN
         !endif
         !if /FileExists "${TOOLS_DIR}\aria2c.exe"
             File "${TOOLS_DIR}\aria2c.exe"
+        !endif
+        !if /FileExists "${TOOLS_DIR}\guis-mcp.exe"
+            File "${TOOLS_DIR}\guis-mcp.exe"
         !endif
         SetOutPath "$INSTDIR"
     !endif

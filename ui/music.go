@@ -102,6 +102,8 @@ type MusicSource struct {
 	sysWG sync.WaitGroup
 
 	an *Spectrum
+	// eq 10 段图形均衡器（nil 表示尚未创建，默认关闭 / 全平直）
+	eq *Equalizer
 }
 
 // OpenMusic 打开音频文件（默认跟随源采样率，声音开启）。
@@ -532,6 +534,69 @@ func (s *MusicSource) ToggleMute() {
 	RequestRedraw()
 }
 
+// Equalizer 返回当前音源使用的均衡器（首次调用时创建）。
+func (s *MusicSource) Equalizer() *Equalizer {
+	if s == nil {
+		return nil
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.eq == nil {
+		s.eq = NewEqualizer()
+	}
+	return s.eq
+}
+
+// SetEQEnabled 开关均衡器（关掉时 PCM 直通，不占 CPU）。
+func (s *MusicSource) SetEQEnabled(on bool) {
+	if src := s.Equalizer(); src != nil {
+		src.SetEnabled(on)
+	}
+}
+
+// SetEQGains 设置 10 段增益（dB，±12）；预设随之标为自定义。
+func (s *MusicSource) SetEQGains(gains []float32) {
+	if src := s.Equalizer(); src != nil {
+		src.SetGains(gains)
+	}
+}
+
+// SetEQPreset 应用内置预设（flat / pop / rock / jazz / classical / vocal / bass / electronic）。
+func (s *MusicSource) SetEQPreset(id string) {
+	if src := s.Equalizer(); src != nil {
+		src.SetPreset(id)
+	}
+}
+
+// EQ 返回当前均衡器开关与增益副本（未创建时返回关闭 + 全平直）。
+func (s *MusicSource) EQ() (gains []float32, on bool) {
+	src := s.Equalizer()
+	if src == nil {
+		return make([]float32, EQBandCount), false
+	}
+	return src.Gains(), src.Enabled()
+}
+
+// applyEQ 把一段 PCM 过一遍均衡器（未开启时原样返回）。
+func (s *MusicSource) applyEQ(pcm []byte, ch, rate int) {
+	s.mu.Lock()
+	eq := s.eq
+	s.mu.Unlock()
+	if eq != nil {
+		eq.Apply(pcm, ch, rate)
+	}
+}
+
+// resetEQ 清空均衡器滤波器历史（切歌 / 定位）。
+func (s *MusicSource) resetEQ() {
+	s.mu.Lock()
+	eq := s.eq
+	s.mu.Unlock()
+	if eq != nil {
+		eq.Reset()
+	}
+}
+
 // Loop 是否单曲循环。
 func (s *MusicSource) Loop() bool {
 	if s == nil {
@@ -649,12 +714,15 @@ func (s *MusicSource) runAudio(gen int, start time.Duration) {
 	if dev != nil {
 		dev.Pause(paused)
 	}
+	// 新的一段音频：清空均衡器历史，避免上一段末样本带出爆音。
+	s.resetEQ()
 
 	buf := make([]byte, 16384)
 	for {
 		n, rerr := stdout.Read(buf)
 		if n > 0 {
 			pcm := buf[:n]
+			s.applyEQ(pcm, ch, rate)
 			if s.an != nil {
 				s.an.PushPCM(pcm, ch, rate)
 			}
