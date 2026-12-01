@@ -5,8 +5,8 @@
 
 ```go
 import (
-    "guis/internal/office"
-    "guis/ui"
+    "github.com/2252688138/Guis/internal/office"
+    "github.com/2252688138/Guis/ui"
 )
 ```
 

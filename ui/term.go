@@ -20,7 +20,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // TermTheme 终端配色（16 色 ANSI + 界面色）。

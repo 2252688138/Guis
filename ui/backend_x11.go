@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"guis/internal/gpu"
-	"guis/internal/x11"
+	"github.com/2252688138/Guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/x11"
 )
 
 // Linux / BSD 窗口后端：Xlib（purego）+ EGL（purego）+ OpenGL 3.3。

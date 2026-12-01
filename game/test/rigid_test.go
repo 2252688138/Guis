@@ -9,7 +9,7 @@ import (
 	"math"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // rigidFinite 判断向量各分量是否有限。

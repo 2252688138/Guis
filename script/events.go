@@ -14,7 +14,7 @@ import (
 
 	lua "github.com/yuin/gopher-lua"
 
-	"guis/ui/uidsl"
+	"github.com/2252688138/Guis/ui/uidsl"
 )
 
 // eventSpec 一个事件的规格。

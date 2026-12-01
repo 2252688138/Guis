@@ -11,8 +11,8 @@ package ui
 import (
 	"strings"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // codeHoverKind 悬停提示单行的类型（决定颜色 / 间距 / 是否虚线）。

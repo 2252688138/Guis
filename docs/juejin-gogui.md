@@ -57,7 +57,7 @@ Go 写桌面程序，绕不开三条路：
 ```go
 package main
 
-import "guis/ui"
+import "github.com/2252688138/Guis/ui"
 
 func main() {
 	ui.Run(ui.Options{
@@ -883,7 +883,7 @@ HWND 托管模式下，网页像素不进入 GL 批次，所以：
 
 | 位置 | 注入方式 | 读取方式 |
 | --- | --- | --- |
-| 运行时 | `-ldflags -X guis/internal/version.Number=...` | `version.String()` |
+| 运行时 | `-ldflags -X github.com/2252688138/Guis/internal/version.Number=...` | `version.String()` |
 | exe 文件属性 | `tools/winres` 生成 syso | 右键 → 详细信息 |
 | 安装器 | `makensis /DVERSION=...` | 「应用和功能」里的版本 |
 

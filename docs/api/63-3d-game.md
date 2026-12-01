@@ -1,14 +1,14 @@
 # 3D 游戏开发（game 包）
 
-`guis/game` 是框架内的**纯 Go 软件光栅化 3D 引擎**，不依赖 GPU 后端、不依赖 cgo，
+`github.com/2252688138/Guis/game` 是框架内的**纯 Go 软件光栅化 3D 引擎**，不依赖 GPU 后端、不依赖 cgo，
 六端（Windows / Linux / macOS / iOS / Android / WASM）行为完全一致。
 
 通过 `ui.Viewport3D` 控件接入 UI，引擎每帧输出一帧 RGBA 像素，控件负责上传纹理并绘制。
 
-- 包路径：`guis/game`
+- 包路径：`github.com/2252688138/Guis/game`
 - 控件：`ui.Viewport3D(&ui.Viewport3DOpts{...})`
 - 示例：`examples/game3d`
-- 联机：`guis/netplay`，文档见 [`64-netplay.md`](64-netplay.md)
+- 联机：`github.com/2252688138/Guis/netplay`，文档见 [`64-netplay.md`](64-netplay.md)
 
 ---
 
@@ -20,8 +20,8 @@ package main
 import (
 	"log"
 
-	"guis/game"
-	"guis/ui"
+	"github.com/2252688138/Guis/game"
+	"github.com/2252688138/Guis/ui"
 )
 
 func main() {
@@ -267,7 +267,7 @@ ui.Viewport3D(&ui.Viewport3DOpts{
   macOS / iOS / Android 仍返回静音播放器（`Status().OK == false`），见 11.2；
 - 内置位图字体不含中文；
 - 软件光栅化在超大分辨率 / 大场景下性能有限，不适合重度 3D；
-- 联机只有 `guis/netplay` 的局域网直连（无中继 / 匹配 / 回滚网络），见 `64-netplay.md`；
+- 联机只有 `github.com/2252688138/Guis/netplay` 的局域网直连（无中继 / 匹配 / 回滚网络），见 `64-netplay.md`；
 - 硬件加速后端未提供（`internal/gpu` 的 GL 函数表在 win32/wasm/metal 后端尚未绑全）。
 
 ---
@@ -290,7 +290,7 @@ ui.Viewport3D(&ui.Viewport3DOpts{
 - BVH / LOD：`BVH` `NewBVH` `BVH.Ray` `BVH.TriCount` `BVH.NodeCount` `Mesh.BVH` `Mesh.InvalidateBVH` `LODLevel` `Node.PickLOD` `FrameStats.LODSwitches`
 - 骨骼蒙皮：`Skeleton` `Bone` `Bone.LocalMatrix` `Skeleton.Validate` `SkinVertex` `SkinnedMesh` `NewSkinnedMesh` `NewSkinnedMeshFromOBJ` `SingleBoneSkeleton` `SkinnedMesh.SkinnedVertices` `SkinnedMesh.RenderMesh` `SkinnedMesh.BindPose` `SkinnedMesh.BindSingleBone` `SkinClip` `BoneTrack` `KeyFrame` `BonePose` `SkinAnimator` `NewSkinAnimator` `LoadSkin` `LoadSkinBytes` `SaveSkin` `MarshalSkin`
 - 游戏系统（第 10 章）：`NavGrid` `NewNavGrid` `NavGridFromTiled` `NavGridFromTileLayer` `CellsToWorld` `SmoothPath` `StateMachine` `NewStateMachine` `Transition` `OBB` `NewOBB` `Capsule` `AABBFromMesh` `AABBOBB` `Billboard` `BillboardSet` `NewBillboardSet` `SaveStore`
-- 联机：`guis/netplay`（`Listen` `Dial` `Peer` `Server` `Client` `Transport` `Interpolator` `Lockstep`）详见 `64-netplay.md`
+- 联机：`github.com/2252688138/Guis/netplay`（`Listen` `Dial` `Peer` `Server` `Client` `Transport` `Interpolator` `Lockstep`）详见 `64-netplay.md`
 - 音效：`Audio` `NopAudio`
 - ui：`Viewport3D` `Viewport3DOpts` `ViewportSource` `GameKeyName` `GameView` `GameViewOpts`
 - 3D 效果：`Shadow` `DefaultShadow` `ShadowMap` `NewShadowMap` `PostFX` `NewPostFX` `Sky` `SkyMode` `GradientSky` `CubeSky` `Texture.BuildMips` `Texture.SampleTrilinear` `Texture.TexelLod` `Material.Mipmap` `Material.MipBias`
@@ -572,7 +572,7 @@ b := bullets.Get(); b.Pos = start; bullets.Put(b)
 
 ## 10. 游戏系统扩展（寻路 / 状态机 / 音频 / 存档 / 触屏 / 碰撞 / 广告牌）
 
-> 本节 API 全部属于 `guis/game`（触屏控件除外），不依赖 GPU 与 cgo，六端行为一致。
+> 本节 API 全部属于 `github.com/2252688138/Guis/game`（触屏控件除外），不依赖 GPU 与 cgo，六端行为一致。
 
 ### 10.1 A* 寻路
 
@@ -821,7 +821,7 @@ b, err := game.MarshalSkin(sm, clip)   // 内嵌资源用
 
 加载时会校验骨骼拓扑与父索引，非法直接报错（不会带病运行）。
 
-### 11.7 netplay 联机框架（`guis/netplay`）
+### 11.7 netplay 联机框架（`github.com/2252688138/Guis/netplay`）
 
 ```go
 // 服务端

@@ -10,7 +10,7 @@ import (
 	"math"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // 建立一个小场景：地面 + 悬浮立方体 + 顶光。

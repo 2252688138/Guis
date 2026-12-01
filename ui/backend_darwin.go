@@ -11,8 +11,8 @@ import (
 	"fmt"
 	"os"
 
-	"guis/internal/cocoa"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/cocoa"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // macOS 窗口后端：AppKit（purego objc_msgSend）+ NSOpenGLContext + OpenGL 3.2 Core。

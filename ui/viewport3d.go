@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // ViewportSource 3D 视口像素来源。

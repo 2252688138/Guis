@@ -8,8 +8,8 @@ package ui
 // Canvas 绘制：形状变化才重新光栅，然后上传纹理并走 DrawImage 合成。
 
 import (
-	"guis/internal/gpu"
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // paintCanvas 绘制 Canvas 节点。

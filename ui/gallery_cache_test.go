@@ -8,8 +8,8 @@ package ui_test
 import (
 	"testing"
 
-	"guis/cmd/gallery/pages"
-	"guis/ui"
+	"github.com/2252688138/Guis/cmd/gallery/pages"
+	"github.com/2252688138/Guis/ui"
 )
 
 // TestGalleryCacheRoots 真实 gallery 页面里有多少节点能成为组件缓存根。

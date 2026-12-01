@@ -8,7 +8,7 @@ package game_test
 import (
 	"fmt"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // ExampleEngine 演示最小的离屏渲染闭环（不依赖窗口）。

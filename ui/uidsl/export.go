@@ -21,8 +21,8 @@ import (
 	"strconv"
 	"strings"
 
-	"guis/internal/gpu"
-	"guis/ui"
+	"github.com/2252688138/Guis/internal/gpu"
+	"github.com/2252688138/Guis/ui"
 )
 
 // FromNode 把一棵节点树导出成 DSL 文本。

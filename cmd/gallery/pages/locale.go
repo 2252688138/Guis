@@ -12,7 +12,7 @@ package pages
 import (
 	"strings"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // galleryZH / galleryEN gallery 自己的语言包（键统一以 g. 开头）。

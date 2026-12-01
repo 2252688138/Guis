@@ -20,7 +20,7 @@ import (
 	"hash/fnv"
 	"math"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // CanvasPoint 多边形 / 折线的顶点。

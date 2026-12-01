@@ -9,8 +9,8 @@ import (
 	"math"
 	"sync/atomic"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 组件栅格缓存（Style.CacheLayer）。

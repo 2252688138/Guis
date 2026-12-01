@@ -8,7 +8,7 @@ package ui
 import (
 	"testing"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // 命中测试性能基线。

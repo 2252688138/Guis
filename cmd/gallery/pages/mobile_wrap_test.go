@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // findLongNote 深度查找「包含指定关键字且宽度受限」的文本节点。

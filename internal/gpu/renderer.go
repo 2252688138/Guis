@@ -11,8 +11,8 @@ import (
 	"os"
 	"strconv"
 
-	"guis/internal/geom"
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 const (

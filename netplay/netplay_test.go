@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/netplay"
+	"github.com/2252688138/Guis/netplay"
 )
 
 func TestProtocolRoundTrip(t *testing.T) {

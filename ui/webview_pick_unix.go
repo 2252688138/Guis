@@ -16,7 +16,7 @@ import (
 	"runtime"
 	"strings"
 
-	"guis/internal/webcdp"
+	"github.com/2252688138/Guis/internal/webcdp"
 )
 
 // webViewCapable 能嵌入 / 能连上系统浏览器即为可用。

@@ -7,7 +7,7 @@
 
 package ui
 
-import "guis/internal/win32"
+import "github.com/2252688138/Guis/internal/win32"
 
 // Windows 端的系统能力实现（system.go 里是与平台无关的组件部分）。
 

@@ -6,9 +6,9 @@
 package ui
 
 import (
-	"guis/internal/geom"
-	"guis/internal/gpu"
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // termRenderWin 解析阶段算出的可见窗口。

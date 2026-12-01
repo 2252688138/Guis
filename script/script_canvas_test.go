@@ -10,8 +10,8 @@ package script
 import (
 	"testing"
 
-	"guis/ui"
-	"guis/ui/uidsl"
+	"github.com/2252688138/Guis/ui"
+	"github.com/2252688138/Guis/ui/uidsl"
 )
 
 func TestCanvasFromScript(t *testing.T) {

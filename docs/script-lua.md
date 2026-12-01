@@ -1,9 +1,9 @@
-# Lua 脚本（guis/script）
+# Lua 脚本（github.com/2252688138/Guis/script）
 
 让 **Lua 脚本直接驱动 guis 界面**：脚本里写 `function view()` 返回节点表，框架每帧把它转成 `ui.Node`；事件、定时器、文件、HTTP、JSON 都在同一个 Lua VM 里跑，改脚本保存即热重载，不用重新编译。
 
 - 引擎：[gopher-lua](https://github.com/yuin/gopher-lua)（纯 Go，无 CGO，全平台可用）
-- 包路径：`guis/script`（不改动 `ui` 代码）
+- 包路径：`github.com/2252688138/Guis/script`（不改动 `ui` 代码）
 - 示例：`examples/lua-demo`、`cmd/guislua`
 
 ## 快速开始
@@ -12,8 +12,8 @@
 package main
 
 import (
-	"guis/script"
-	"guis/ui"
+	"github.com/2252688138/Guis/script"
+	"github.com/2252688138/Guis/ui"
 )
 
 func main() {

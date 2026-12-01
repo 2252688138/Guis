@@ -8,7 +8,7 @@ package pages
 import (
 	"testing"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // TestOfficePageRenders 三个页签逐个构建 + 布局，校验示例文档与内容区尺寸。

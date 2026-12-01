@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"sync"
 
-	"guis/internal/gpu"
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // 界面缩放（整体 UI zoom）：

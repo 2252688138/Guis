@@ -8,7 +8,7 @@ package ui
 import (
 	"math"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 图表的软件光栅层：GPU 后端只有「圆角矩形 / 字形 / 图片」三类图元，

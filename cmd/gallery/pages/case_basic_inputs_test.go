@@ -6,7 +6,7 @@ package pages
 import (
 	"testing"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // findKeyNode 按 Key 深度查找节点（测试用）。

@@ -10,8 +10,8 @@ package ui
 import (
 	"fmt"
 
-	"guis/internal/display"
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/display"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // platformWin 桌面端（Windows）窗口后端。

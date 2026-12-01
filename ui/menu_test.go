@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // 鼠标离开菜单后超时自动隐藏；指针仍停在菜单内时不隐藏。

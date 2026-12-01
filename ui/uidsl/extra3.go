@@ -13,7 +13,7 @@ package uidsl
 import (
 	"encoding/json"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // CanvasPointDef 顶点。JSON 两种写法都支持：{"x":1,"y":2} 或 [1,2]。

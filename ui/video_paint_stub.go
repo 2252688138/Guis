@@ -8,7 +8,7 @@
 package ui
 
 import (
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // 视频绘制垫片：macOS / iOS / Android 等平台尚无解码后端，

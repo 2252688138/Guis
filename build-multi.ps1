@@ -7,7 +7,7 @@ GUIS 多端构建脚本：一套 UI 代码，一次产出 Windows / Linux / macO
   build.ps1        只管 Windows 发布（图标资源 + NSIS 安装器 + UPX）
   build-multi.ps1  跑「多端编译矩阵」，验证并产出其它平台的二进制
 
-版本号与 build.ps1 共用 VERSION.txt，通过 -ldflags -X 注入 guis/internal/version.*；
+版本号与 build.ps1 共用 VERSION.txt，通过 -ldflags -X 注入 github.com/2252688138/Guis/internal/version.*；
 桌面端一律 CGO_ENABLED=0（纯 Go + purego 动态加载系统库），产物无外部依赖。
 
 .EXAMPLE
@@ -42,12 +42,19 @@ try { $Commit = (git rev-parse --short HEAD 2>$null) } catch { }
 if (-not $Commit) { $Commit = 'none' }
 $BuildTime = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
 
+# 源码仓库地址（GitHub 主仓库 / Gitee 镜像），与 internal/version 默认值同步注入；
+# 需要指向 fork 时用环境变量 GUIS_REPO_GITHUB / GUIS_REPO_GITEE 覆盖。
+$RepoGitHub = if ($env:GUIS_REPO_GITHUB) { $env:GUIS_REPO_GITHUB } else { 'https://github.com/2252688138/Guis' }
+$RepoGitee = if ($env:GUIS_REPO_GITEE) { $env:GUIS_REPO_GITEE } else { 'https://gitee.com/a520/guis' }
+
 $ldflags = @(
     '-s', '-w', '-buildid=',
-    "-X guis/internal/version.Number=$Version",
-    "-X guis/internal/version.Commit=$Commit",
-    "-X guis/internal/version.BuildTime=$BuildTime",
-    '-X guis/internal/version.Channel=dev'
+    "-X github.com/2252688138/Guis/internal/version.Number=$Version",
+    "-X github.com/2252688138/Guis/internal/version.Commit=$Commit",
+    "-X github.com/2252688138/Guis/internal/version.BuildTime=$BuildTime",
+            '-X github.com/2252688138/Guis/internal/version.Channel=dev',
+    "-X github.com/2252688138/Guis/internal/version.RepoGitHub=$RepoGitHub",
+    "-X github.com/2252688138/Guis/internal/version.RepoGitee=$RepoGitee"
 ) -join ' '
 
 if (-not (Test-Path -LiteralPath $OutDir)) {

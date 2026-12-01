@@ -8,7 +8,7 @@ package game_test
 import (
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // nearF 浮点近似比较（补间测试用）。

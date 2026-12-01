@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"guis/internal/audio"
+	"github.com/2252688138/Guis/internal/audio"
 )
 
 // 音乐播放：GUIS 不做编解码，用外部 ffmpeg 子进程把音频解成 s16le PCM，

@@ -24,7 +24,7 @@ import (
 	"os"
 	"sync"
 
-	"guis/internal/x11"
+	"github.com/2252688138/Guis/internal/x11"
 )
 
 // XDND 原子名。

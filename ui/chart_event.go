@@ -6,8 +6,8 @@
 package ui
 
 import (
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 图表交互的事件侧：滚轮缩放、拖拽平移、图例点击隐藏、十字光标。

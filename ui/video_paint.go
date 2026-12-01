@@ -10,8 +10,8 @@ package ui
 import (
 	"strings"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // videoTexture 一个播放器的帧纹理缓存（帧号或尺寸变化时更新纹理）。

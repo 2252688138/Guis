@@ -6,9 +6,9 @@
 package ui
 
 import (
-	"guis/internal/geom"
-	"guis/internal/gpu"
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // 富文本（span 树）：一段文字内混排不同字号 / 粗细 / 颜色 / 链接 / 行内代码。

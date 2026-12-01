@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // writePNG 把纯色小图写到 dir/name，返回文件名。

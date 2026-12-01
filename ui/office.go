@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"strings"
 
-	"guis/internal/office"
+	"github.com/2252688138/Guis/internal/office"
 )
 
 // ---- 工作表 ----

@@ -21,8 +21,8 @@ import (
 	"math"
 	"strings"
 
-	"guis/internal/geom"
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // webViewWindows WebView2 后端实现。

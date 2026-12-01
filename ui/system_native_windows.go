@@ -10,7 +10,7 @@ package ui
 import (
 	"image"
 
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // Windows 端把 internal/win32 的实现挂到跨平台钩子上。

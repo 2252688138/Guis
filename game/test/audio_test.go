@@ -9,7 +9,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // makeWAV 构造 16bit PCM WAV 字节。

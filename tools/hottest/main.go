@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // version 改这一行即可验证热重载（第 2 次运行应打印 v2 并恢复上次状态）。

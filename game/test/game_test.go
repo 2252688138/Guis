@@ -15,7 +15,7 @@ import (
 	"runtime"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // ---- 小工具 ----

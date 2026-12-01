@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"guis/httpc"
-	"guis/ui"
+	"github.com/2252688138/Guis/httpc"
+	"github.com/2252688138/Guis/ui"
 )
 
 // ---- 上传与下载 ----

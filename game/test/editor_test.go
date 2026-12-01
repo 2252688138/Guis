@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // TestEditorUndoRedo 编辑器变换/增删的撤销重做。

@@ -5,7 +5,7 @@
 package pages
 
 import (
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 	"strconv"
 )
 

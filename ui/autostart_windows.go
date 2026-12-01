@@ -12,7 +12,7 @@ package ui
 import (
 	"strings"
 
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // platformSetAutoStart 写入 / 删除当前用户登录自启项。

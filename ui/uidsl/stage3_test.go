@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // 动画声明 → AnimSpec 的映射与兜底。

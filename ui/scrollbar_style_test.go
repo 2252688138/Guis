@@ -6,7 +6,7 @@ package ui
 import (
 	"testing"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // TestScrollbarOnFlag ScrollbarOn 打开「常显」标记；默认不常显（滚动/悬停后淡出）。

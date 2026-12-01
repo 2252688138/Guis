@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"guis/internal/audio"
+	"github.com/2252688138/Guis/internal/audio"
 )
 
 // 媒体解码：GUIS 自身不做编解码，而是调用外部 ffmpeg 子进程把任意容器解成

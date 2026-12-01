@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // TestMediaScrubSeekCommits 拖动中不阻塞且能拿到预览帧，松手后一次性定位到最终位置。

@@ -10,7 +10,7 @@ package cocoa
 import (
 	"errors"
 
-	"guis/internal/objc"
+	"github.com/2252688138/Guis/internal/objc"
 )
 
 // 本文件提供 Metal 渲染所需的「图层背衬窗口」：与 NewWindow 共用同一套

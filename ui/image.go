@@ -21,7 +21,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // errBadDataURL data URL 格式不合法。

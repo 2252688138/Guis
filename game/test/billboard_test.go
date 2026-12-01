@@ -8,7 +8,7 @@ package game_test
 import (
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 func newBillboardScene(t *testing.T) (*game.Renderer, *game.Scene) {

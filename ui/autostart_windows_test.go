@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // 注册表往返：写 HKCU\...\Run → 读回 → 删除（测试项名独立，跑完即清理）。

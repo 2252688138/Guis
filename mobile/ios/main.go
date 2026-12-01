@@ -16,7 +16,7 @@
 package main
 
 import (
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // view 演示界面（与 android 示例同构）。

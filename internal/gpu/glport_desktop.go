@@ -10,7 +10,7 @@ package gpu
 import (
 	"unsafe"
 
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // 桌面端 GL 调用层：薄薄一层包装，把「切片/字符串」形式的参数翻译成

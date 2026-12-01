@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"unicode/utf8"
 
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // forEachLine 按 '\n' 逐行回调，不分配行切片。

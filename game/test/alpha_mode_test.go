@@ -8,7 +8,7 @@ package game_test
 import (
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // renderQuad 渲染一张面向相机、指定材质的面片，返回中心像素。

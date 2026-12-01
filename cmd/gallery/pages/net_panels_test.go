@@ -4,7 +4,7 @@ package pages
 import (
 	"testing"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // TestNetPanelsLayout 逐个页签构建页面并做无窗口布局，确认控件都拿到有效尺寸。

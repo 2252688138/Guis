@@ -24,7 +24,7 @@ import (
 	"sort"
 	"strings"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 func main() {

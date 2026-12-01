@@ -9,8 +9,8 @@ import (
 	"math"
 	"strconv"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // ChartType 图表类型。

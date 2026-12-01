@@ -5,7 +5,7 @@ package main
 import (
 	"fmt"
 
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 func main() {

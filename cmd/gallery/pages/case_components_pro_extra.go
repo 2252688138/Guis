@@ -5,7 +5,7 @@ package pages
 import (
 	"strconv"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // ---- 迷你趋势图 ----

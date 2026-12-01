@@ -11,7 +11,7 @@ import (
 	"os/exec"
 	"sync"
 
-	"guis/internal/audio"
+	"github.com/2252688138/Guis/internal/audio"
 )
 
 // platformCaps 类 Unix 端能力表。

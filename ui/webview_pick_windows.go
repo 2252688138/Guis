@@ -15,8 +15,8 @@ import (
 	"os/exec"
 	"strings"
 
-	"guis/internal/webcdp"
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/webcdp"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // webViewCapable 有 WebView2 运行时或本机有 Chromium 系浏览器即为可用。

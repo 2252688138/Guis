@@ -5,7 +5,7 @@
 
 package gpu
 
-import "guis/internal/geom"
+import "github.com/2252688138/Guis/internal/geom"
 
 // PushClip 开启一个裁剪矩形（与已有裁剪取交集）。
 func (r *Renderer) PushClip(c geom.Rect) {

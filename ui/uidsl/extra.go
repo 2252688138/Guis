@@ -12,7 +12,7 @@ package uidsl
 import (
 	"strings"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // 需要跨帧复用的组件状态（下拉框 / 代码编辑器），按节点 key 缓存。

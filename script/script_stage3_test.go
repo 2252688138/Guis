@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"guis/ui"
-	"guis/ui/uidsl"
+	"github.com/2252688138/Guis/ui"
+	"github.com/2252688138/Guis/ui/uidsl"
 )
 
 // 节点动画：脚本里写 anim，构树无错。

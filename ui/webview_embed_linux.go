@@ -27,9 +27,9 @@ import (
 	"sync"
 	"time"
 
-	"guis/internal/geom"
-	"guis/internal/webcdp"
-	"guis/internal/x11"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/webcdp"
+	"github.com/2252688138/Guis/internal/x11"
 )
 
 // embedWebView X11 真窗口嵌入后端。

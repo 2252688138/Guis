@@ -8,8 +8,8 @@ package ui
 import (
 	"testing"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // cacheableCard 构造一个「适合栅格缓存」的节点：不透明底色、无圆角/描边/阴影。

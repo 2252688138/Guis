@@ -6,7 +6,7 @@ package pages
 import (
 	"testing"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // TestListsPageListTab 列表页签：文件树 / 图文卡片 / 列表 / 社区帖子 / 分页器都在。

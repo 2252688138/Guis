@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/httpc"
+	"github.com/2252688138/Guis/httpc"
 )
 
 // TestNetDemoServer 覆盖演示服务的每个端点（同时也是 httpc 的端到端冒烟）。

@@ -6,8 +6,8 @@
 package ui
 
 import (
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 键盘焦点管理：Tab 遍历 / 焦点环 / 作用域（模态焦点陷阱）/ Enter 激活 / ESC 逐层关闭。

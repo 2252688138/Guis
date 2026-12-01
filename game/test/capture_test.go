@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 func TestSnapshotCopy(t *testing.T) {

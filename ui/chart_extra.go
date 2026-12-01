@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"math"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 追加图表类型：水平条形 / 直方图 / 玫瑰 / 气泡。

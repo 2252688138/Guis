@@ -9,7 +9,7 @@ import (
 	"math"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // batchScene 构造一个 100 个四边形的实例批次场景。

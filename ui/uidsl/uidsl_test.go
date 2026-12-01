@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 func TestParseDSLNesting(t *testing.T) {

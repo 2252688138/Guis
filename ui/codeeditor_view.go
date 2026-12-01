@@ -15,7 +15,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // codeFold 一个可折叠区间（Start 为起始行，End 为匹配到的结束行，含）。

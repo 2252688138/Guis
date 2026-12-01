@@ -15,7 +15,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"guis/internal/x11"
+	"github.com/2252688138/Guis/internal/x11"
 )
 
 // x11Hotkey 一个已注册的全局热键。

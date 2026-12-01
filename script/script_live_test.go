@@ -14,8 +14,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"guis/ui"
-	"guis/ui/uidsl"
+	"github.com/2252688138/Guis/ui"
+	"github.com/2252688138/Guis/ui/uidsl"
 )
 
 // 3D 视口：用程序化源走完整注入链路，应当得到 KViewport3D（而不是降级文本）。

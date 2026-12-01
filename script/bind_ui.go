@@ -18,7 +18,7 @@ import (
 
 	lua "github.com/yuin/gopher-lua"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // bindUI 往全局注入 ui 命名空间。

@@ -39,8 +39,8 @@ import (
 
 	lua "github.com/yuin/gopher-lua"
 
-	"guis/ui"
-	"guis/ui/uidsl"
+	"github.com/2252688138/Guis/ui"
+	"github.com/2252688138/Guis/ui/uidsl"
 )
 
 // Options 引擎配置。零值即可用（默认 10 秒 HTTP 超时、200ms 热重载轮询）。

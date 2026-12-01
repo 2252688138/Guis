@@ -10,7 +10,7 @@ package ui
 import (
 	"os/exec"
 
-	"guis/internal/hidewin"
+	"github.com/2252688138/Guis/internal/hidewin"
 )
 
 // createNoWindow 对应 Win32 CREATE_NO_WINDOW：子进程不分配控制台窗口。

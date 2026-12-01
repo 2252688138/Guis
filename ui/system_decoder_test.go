@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // withDecoder 临时设置解码器偏好（GUIS_DECODER），返回清理函数。

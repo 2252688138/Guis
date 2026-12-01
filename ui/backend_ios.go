@@ -10,8 +10,8 @@ package ui
 import (
 	"errors"
 
-	"guis/internal/gpu"
-	"guis/internal/uikit"
+	"github.com/2252688138/Guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/uikit"
 )
 
 // iOS 窗口后端：UIKit + EAGL + GLES 3（cgo）。

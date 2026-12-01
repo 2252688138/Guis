@@ -6,7 +6,7 @@
 package pages
 
 import (
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // padSection 给没有外边距的套件卡片补上与其它案例一致的页面内边距。

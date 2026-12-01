@@ -8,7 +8,7 @@ package ui
 import (
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 type fakeViewport struct {

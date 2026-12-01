@@ -47,9 +47,9 @@ import (
 	"strconv"
 	"strings"
 
-	"guis/cmd/gallery/pages"
-	"guis/internal/version"
-	"guis/ui"
+	"github.com/2252688138/Guis/cmd/gallery/pages"
+	"github.com/2252688138/Guis/internal/version"
+	"github.com/2252688138/Guis/ui"
 )
 
 // init 注册入口：必须放在 init 而不是 main。

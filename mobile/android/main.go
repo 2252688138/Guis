@@ -15,8 +15,8 @@
 package main
 
 import (
-	"guis/internal/android"
-	"guis/ui"
+	"github.com/2252688138/Guis/internal/android"
+	"github.com/2252688138/Guis/ui"
 )
 
 // init 里注册界面入口：NativeActivity 在 dlopen 之后立刻回调

@@ -5,7 +5,7 @@ GUIS（`guis`）是一套**纯 Go、零 cgo、自绘渲染**的跨平台 GUI 框
 同时跑在 Windows / Linux / macOS / 浏览器（wasm）/ Android（NativeActivity）。
 
 ```go
-import "guis/ui"
+import "github.com/2252688138/Guis/ui"
 
 func init() {
     ui.SetEntry(func() (ui.Options, func() *ui.Node) {

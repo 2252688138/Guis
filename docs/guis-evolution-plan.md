@@ -17,7 +17,7 @@
 | 平台后端 | Windows(win32+WGL)、X11(EGL)、darwin、iOS、Android(NativeActivity)、WASM | 六端齐全 |
 | `go build ./...` | 通过，无告警 | ✅ |
 | `go vet ./ui/...` | 通过，无告警 | ✅ |
-| 测试覆盖率 | `guis/ui` **50.4%**，`guis/ui/uidsl` 68.3% | 中等，交互态偏薄 |
+| 测试覆盖率 | `github.com/2252688138/Guis/ui` **50.4%**，`github.com/2252688138/Guis/ui/uidsl` 68.3% | 中等，交互态偏薄 |
 | 测试文件 | 96 个 `_test.go` / 427 个 go 文件 | 约 22% |
 | Benchmark | 8 个文件 18 个用例 | 有基线，但无回归门禁 |
 | 文档 | `docs/api/` 40 篇 + 组件套件/多平台/数字人专题 | 完善度高于同类自研框架 |

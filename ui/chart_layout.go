@@ -8,8 +8,8 @@ package ui
 import (
 	"math"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 图表绘制：几何计算 + 原生图元（网格/柱/文字/悬浮提示）+ 一张缓存的矢量纹理。

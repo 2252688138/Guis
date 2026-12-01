@@ -6,7 +6,7 @@
 package gpu
 
 import (
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 const floatsImgVert = 16

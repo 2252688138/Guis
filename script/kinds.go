@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"strings"
 
-	"guis/ui/uidsl"
+	"github.com/2252688138/Guis/ui/uidsl"
 )
 // 脚本可用的节点类型清单：与 ui/uidsl 的 build 分支一一对应。
 // 这里是唯一来源——构造器注册（bindUI）与未知类型校验（validateKinds）都读它。

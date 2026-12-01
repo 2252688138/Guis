@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // 导出结果应能被 parseDSL 重新解析（往返不报错）。

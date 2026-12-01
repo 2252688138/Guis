@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"guis/internal/geom"
-	"guis/internal/webcdp"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/webcdp"
 )
 
 const cdpTestHTML = `<html><body style="margin:0;background:#0b1220;color:#fff">

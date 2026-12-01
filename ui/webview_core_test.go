@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // fakeBackend 记录调用的假后端。

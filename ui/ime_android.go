@@ -10,7 +10,7 @@ package ui
 import (
 	"sync/atomic"
 
-	"guis/internal/android"
+	"github.com/2252688138/Guis/internal/android"
 )
 
 // Android 软键盘（IME）接线。

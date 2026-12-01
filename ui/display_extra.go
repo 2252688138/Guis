@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // 数据展示组件补充：Carousel / Timeline / Steps / Segmented / Descriptions /

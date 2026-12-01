@@ -9,7 +9,7 @@ import (
 	"image"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 func testCam() *game.Camera {

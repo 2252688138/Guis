@@ -23,7 +23,7 @@ import (
 	"fmt"
 	"sync"
 
-	"guis/internal/x11"
+	"github.com/2252688138/Guis/internal/x11"
 )
 
 // XEmbed / 托盘协议常量（freedesktop 规范）。

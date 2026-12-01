@@ -25,7 +25,7 @@ import (
 // 以下变量由 -ldflags -X 在构建期覆盖，业务代码只读不写。
 var (
 	// Number 语义化版本号 x.y.z，可带预发布后缀（如 1.2.0-rc1）。
-	Number = "1.2.0"
+	Number = "1.3.0"
 	// Product 产品名：exe 文件属性、安装器、关于窗口共用同一份。
 	Product = "GUIS"
 	// Company 公司 / 作者，写入 exe 文件属性的「公司」项。
@@ -40,25 +40,49 @@ var (
 	BuildTime = "unknown"
 	// Channel 发布通道：dev / beta / release。
 	Channel = "dev"
+	// RepoGitHub 源码主仓库（GitHub）。
+	RepoGitHub = "https://github.com/2252688138/Guis"
+	// RepoGitee 源码镜像仓库（Gitee），与 RepoGitHub 同步。
+	RepoGitee = "https://gitee.com/a520/guis"
 )
+
+// Repos 返回两个源码仓库地址（GitHub 主仓库、Gitee 镜像），
+// 供「关于」窗口、日志与 MCP 引导输出；两者由构建脚本同步注入，保持一致。
+func Repos() []string { return []string{RepoGitHub, RepoGitee} }
+
+// init 校验仓库地址格式，并保证 RepoGitHub / RepoGitee 一定被编进二进制。
+//
+// 没有这处引用时，若调用方只用了 String()，链接器会把没人调用的 Repos/About
+// 连同这两个字符串一起裁掉，产物里就查不到仓库地址了。
+func init() {
+	for _, r := range Repos() {
+		if !strings.HasPrefix(r, "https://") {
+			println("version: 仓库地址应以 https:// 开头:", r)
+		}
+	}
+}
 
 // Info 版本信息快照，便于日志输出或 JSON 化。
 type Info struct {
-	Product   string `json:"product"`
-	Number    string `json:"version"`
-	Commit    string `json:"commit"`
-	BuildTime string `json:"buildTime"`
-	Channel   string `json:"channel"`
+	Product    string `json:"product"`
+	Number     string `json:"version"`
+	Commit     string `json:"commit"`
+	BuildTime  string `json:"buildTime"`
+	Channel    string `json:"channel"`
+	RepoGitHub string `json:"repoGitHub"`
+	RepoGitee  string `json:"repoGitee"`
 }
 
 // Current 返回当前构建的版本信息快照。
 func Current() Info {
 	return Info{
-		Product:   Product,
-		Number:    Number,
-		Commit:    Commit,
-		BuildTime: BuildTime,
-		Channel:   Channel,
+		Product:    Product,
+		Number:     Number,
+		Commit:     Commit,
+		BuildTime:  BuildTime,
+		Channel:    Channel,
+		RepoGitHub: RepoGitHub,
+		RepoGitee:  RepoGitee,
 	}
 }
 
@@ -82,6 +106,12 @@ func Full() string {
 		parts = append(parts, BuildTime)
 	}
 	return strings.Join(parts, " · ")
+}
+
+// About 返回多行「关于」文本：完整版本串 + 两个源码仓库地址。
+// 仓库地址由构建期注入（默认值已编进二进制），因此从 exe 里也能读到。
+func About() string {
+	return Full() + "\nGitHub: " + RepoGitHub + "\nGitee:  " + RepoGitee
 }
 
 // IsRelease 是否为正式发布通道（release 通道的构建才适合对外分发）。

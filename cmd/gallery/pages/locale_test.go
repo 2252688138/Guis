@@ -4,7 +4,7 @@ package pages
 import (
 	"testing"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // TestTitleMenuLanguage 顶部菜单最后一组是「语言」，条目覆盖每种可用语言 + 跟随系统。

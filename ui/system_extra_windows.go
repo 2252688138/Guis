@@ -12,7 +12,7 @@ import (
 	"image"
 	"time"
 
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // 桌面增强能力（Windows 真实现）：多显示器、屏幕捕获与吸管、剪贴板监听、

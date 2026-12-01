@@ -8,7 +8,7 @@ package game_test
 import (
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // quadMesh 返回一张朝向 +Z、位于 z 处的 1×1 面片（带法线与 UV）。

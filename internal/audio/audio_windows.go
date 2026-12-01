@@ -7,7 +7,7 @@
 
 package audio
 
-import "guis/internal/win32"
+import "github.com/2252688138/Guis/internal/win32"
 
 // Open 打开默认波形输出设备（WinMM waveOut）。
 // rate 采样率，ch 声道数，buffers 缓冲块数，framesPerBuffer 每块帧数。

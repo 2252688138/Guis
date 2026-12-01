@@ -21,7 +21,7 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"guis/internal/objc"
+	"github.com/2252688138/Guis/internal/objc"
 )
 
 // AppKit 常量（NSOpenGL.h / NSWindow.h）。

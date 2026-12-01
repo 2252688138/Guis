@@ -23,7 +23,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 编辑器默认度量（逻辑像素）。

@@ -20,8 +20,8 @@ import (
 
 	lua "github.com/yuin/gopher-lua"
 
-	"guis/ui"
-	"guis/ui/uidsl"
+	"github.com/2252688138/Guis/ui"
+	"github.com/2252688138/Guis/ui/uidsl"
 )
 
 // maxDepth 表嵌套深度上限（防止脚本递归造表把栈打爆）。

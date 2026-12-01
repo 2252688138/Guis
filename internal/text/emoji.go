@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // emojiBitmap 一张彩色字形位图（RGBA，首行为顶部）。

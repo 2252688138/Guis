@@ -4,9 +4,9 @@ import (
 	"sort"
 	"strings"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // 本文件：代码结构导航 —— 符号大纲面板（Ctrl+Shift+O）、面包屑、书签、折叠状态存取。

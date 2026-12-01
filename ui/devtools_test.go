@@ -5,7 +5,7 @@ package ui
 import (
 	"testing"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // buildDevTestView 一个带百分比尺寸与 Grow 的普通页面，用于验证包装不改变布局。

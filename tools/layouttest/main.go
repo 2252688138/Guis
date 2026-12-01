@@ -3,7 +3,7 @@
 package main
 
 import (
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 func statCard(title, value, unit string) *ui.Node {

@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // 内置 DevTools（F12 打开）：节点树 / 帧耗时 / 重绘来源 / 缓存命中率。

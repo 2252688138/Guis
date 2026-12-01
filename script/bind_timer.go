@@ -20,7 +20,7 @@ import (
 
 	lua "github.com/yuin/gopher-lua"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // bindTimer 注入 timer 命名空间。

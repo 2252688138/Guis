@@ -58,10 +58,10 @@ $BuildTime = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
 
 $ldflags = @(
     '-s', '-w', '-buildid=',
-    "-X guis/internal/version.Number=$Version",
-    "-X guis/internal/version.Commit=$Commit",
-    "-X guis/internal/version.BuildTime=$BuildTime",
-    '-X guis/internal/version.Channel=release'
+    "-X github.com/2252688138/Guis/internal/version.Number=$Version",
+    "-X github.com/2252688138/Guis/internal/version.Commit=$Commit",
+    "-X github.com/2252688138/Guis/internal/version.BuildTime=$BuildTime",
+    '-X github.com/2252688138/Guis/internal/version.Channel=release'
 ) -join ' '
 
 if (-not (Test-Path -LiteralPath $OutDir)) {

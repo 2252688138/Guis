@@ -4,7 +4,7 @@
 package pages
 
 import (
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // ---- 案例：WebView 内嵌浏览器（系统 WebView2）----

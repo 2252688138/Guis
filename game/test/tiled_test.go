@@ -10,7 +10,7 @@ import (
 	"os"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 func loadTestMap(t *testing.T) *game.TiledMap {

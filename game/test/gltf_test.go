@@ -14,7 +14,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // triBuffer 构造一个三角形的二进制数据：3 个 vec3 位置 + 3 个 uint16 索引（末尾补 0 对齐）。

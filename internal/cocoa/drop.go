@@ -14,7 +14,7 @@
 package cocoa
 
 import (
-	"guis/internal/objc"
+	"github.com/2252688138/Guis/internal/objc"
 
 	"github.com/ebitengine/purego"
 )

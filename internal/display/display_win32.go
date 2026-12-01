@@ -7,7 +7,7 @@
 
 package display
 
-import "guis/internal/win32"
+import "github.com/2252688138/Guis/internal/win32"
 
 // winWindow 把 Win32 窗口适配成 display.Window。
 //

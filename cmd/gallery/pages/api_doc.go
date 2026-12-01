@@ -24,8 +24,8 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"guis/docs"
-	"guis/ui"
+	"github.com/2252688138/Guis/docs"
+	"github.com/2252688138/Guis/ui"
 )
 
 // apiDoc 一篇内嵌文档。

@@ -8,8 +8,8 @@ package ui
 import (
 	"math"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 矢量层光栅：折线 / 面积 / 饼图 / 环形 / 雷达 / 散点。

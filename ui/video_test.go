@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // nearDur 时长比较（浮点推进存在亚毫秒误差，容忍 2ms）。

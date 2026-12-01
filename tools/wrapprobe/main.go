@@ -4,7 +4,7 @@ package main
 import (
 	"fmt"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 const s = "GUIS 是一套纯 Go、零 cgo 的跨平台自绘 GUI 框架：一份界面代码，编译到 Windows、Linux、macOS、WebAssembly 与 Android。" +

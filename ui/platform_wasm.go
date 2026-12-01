@@ -12,7 +12,7 @@ import (
 	"strings"
 	"syscall/js"
 
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // 浏览器端平台垫片（只放**真正 Web 特有**的实现）。

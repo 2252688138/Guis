@@ -5,7 +5,7 @@
 
 package ui
 
-import "guis/internal/geom"
+import "github.com/2252688138/Guis/internal/geom"
 
 // fitVideoRect 按填充方式计算画面实际矩形（Contain 留黑边 / Cover 溢出裁切 / Fill 拉伸）。
 //

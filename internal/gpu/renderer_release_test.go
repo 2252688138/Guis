@@ -8,7 +8,7 @@ package gpu
 import (
 	"testing"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // TestReleaseVertsShrinks 空闲回收必须把顶点暂存区收回到初始容量。

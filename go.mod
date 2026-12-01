@@ -1,4 +1,4 @@
-module guis
+module github.com/2252688138/Guis
 
 go 1.26.0
 

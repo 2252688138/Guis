@@ -10,7 +10,7 @@ package script
 import (
 	lua "github.com/yuin/gopher-lua"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // bindSystem 把系统级能力挂到 ui 命名空间上。

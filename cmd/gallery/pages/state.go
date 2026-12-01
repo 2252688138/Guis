@@ -4,7 +4,7 @@
 package pages
 
 import (
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // Current 当前分类页（组件已按类型聚合，登录/注册等业务页不再演示）。

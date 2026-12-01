@@ -16,7 +16,7 @@ package ui
 import (
 	"strings"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // stubWebView 降级后端：记录状态、不出画面。

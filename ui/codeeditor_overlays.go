@@ -8,9 +8,9 @@ package ui
 import (
 	"strings"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // paintOverlays 绘制全部浮层。

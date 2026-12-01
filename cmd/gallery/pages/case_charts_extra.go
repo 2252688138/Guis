@@ -9,7 +9,7 @@ import (
 	"math"
 	"time"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // 追加的一批图表：水平条形 / 直方图 / 玫瑰 / 气泡 / 瀑布 /

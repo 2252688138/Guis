@@ -8,7 +8,7 @@ package ui
 import (
 	"testing"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // fadedPaint 按不透明度调制颜色 alpha：0.16 的底板才不会盖成实心色块。

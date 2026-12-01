@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // newEngine 建一个测试用引擎（自动关闭）。

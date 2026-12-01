@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // TestPipelineIntegration 端到端串一遍「编辑器 → 导航 → 物理 → 脚本」，

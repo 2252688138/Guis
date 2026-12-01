@@ -20,8 +20,8 @@ import (
 
 	lua "github.com/yuin/gopher-lua"
 
-	"guis/ui"
-	"guis/ui/uidsl"
+	"github.com/2252688138/Guis/ui"
+	"github.com/2252688138/Guis/ui/uidsl"
 )
 
 // ---------- A. 缺陷修复 ----------

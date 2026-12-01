@@ -5,7 +5,7 @@
 
 package ui
 
-import "guis/internal/gpu"
+import "github.com/2252688138/Guis/internal/gpu"
 
 // 加载 / 空 / 错误三态与结果页。
 //

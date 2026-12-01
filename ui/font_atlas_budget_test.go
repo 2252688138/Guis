@@ -11,7 +11,7 @@ package ui
 import (
 	"testing"
 
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // growAtlasFor 让字体光栅化足够多的汉字，把图集撑大。

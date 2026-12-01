@@ -10,7 +10,7 @@ package ui
 import (
 	"syscall/js"
 
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // 浏览器端启动自举：先把字体取回来再建窗口。

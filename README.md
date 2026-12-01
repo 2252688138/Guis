@@ -111,12 +111,32 @@ ui.SetSuperSample(ui.SSOff)  // 1:1，GPU 开销最低
 - 降采样为 4×4 子带采样（box），并关掉混合整屏覆写，保证半透明背景也不叠两次。
 - 运行时热切换：`SetSuperSample` 会重建渲染目标与字形图集，可放在设置页里做清晰度选项（gallery 设置页已内置）。
 
+## 安装
+
+```bash
+# 作为依赖引入（模块根 guis 提供版本 / 仓库元信息）
+go get github.com/2252688138/Guis@latest
+
+# 想先跑起来看看：直接安装示例 / 演示程序
+go install github.com/2252688138/Guis/cmd/uidemo@latest    # 组件演示
+go install github.com/2252688138/Guis/cmd/gallery@latest   # 全量示例（组件 + 案例 + 设置）
+```
+
+引用的 go.mod 会写成：
+
+```
+require github.com/2252688138/Guis v1.3.0
+```
+
+要求 **Go ≥ 1.26**；框架纯 Go、零 cgo，运行时直接调用系统库
+（Windows：GDI + OpenGL；Linux：X11/GL 运行库；macOS：Cocoa/Metal；Web：WebGL）。
+
 ## 快速开始
 
 ```go
 package main
 
-import "guis/ui"
+import "github.com/2252688138/Guis/ui"
 
 func main() {
     ui.Run(ui.Options{
@@ -187,14 +207,14 @@ go build -ldflags "-H=windowsgui" -o app.exe ./cmd/gallery
 
 | 位置 | 注入方式 | 读取方式 |
 | --- | --- | --- |
-| 运行时 | `-ldflags -X guis/internal/version.Number=...` | `version.String()` / `version.Full()` |
+| 运行时 | `-ldflags -X github.com/2252688138/Guis/internal/version.Number=...` | `version.String()` / `version.Full()` |
 | exe 文件属性 | `tools/winres` 生成 `cmd/gallery/rsrc_windows_*.syso` | 右键属性 → 详细信息 |
 | 安装器 | `makensis /DVERSION=... /DVI_VERSION=...` | 「应用和功能」里的版本、安装包文件名 |
 
 `internal/version` 还带提交哈希、构建时间、发布通道，以及语义化版本解析与比较（`version.Parse` / `version.Compare`）：
 
 ```go
-import "guis/internal/version"
+import "github.com/2252688138/Guis/internal/version"
 
 version.String()   // v1.2.0
 version.Title()    // GUIS v1.2.0（gallery 窗口标题就用它）
@@ -669,7 +689,7 @@ _ = ui.SetAutoStart(false, spec)        // 关闭
 
 `Name` 缺省取可执行文件名（非 ASCII 安全字符归一化成 `-`，避免路径 / plist 解析问题）；命令默认指向当前 exe，绿色版 / 便携版可用环境变量 `GUIS_AUTOSTART_CMD`（如 `"D:\Apps\app.exe" --tray`）覆盖。所有写入都是当前用户级，关闭只需 `SetAutoStart(false)`。
 
-## Lua 脚本（guis/script）
+## Lua 脚本（github.com/2252688138/Guis/script）
 
 内嵌 [gopher-lua](https://github.com/yuin/gopher-lua)（纯 Go，无 CGO），脚本可以直接搭界面 + 写逻辑，改脚本保存即热重载，不用重新编译：
 

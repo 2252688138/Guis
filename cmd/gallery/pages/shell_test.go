@@ -9,7 +9,7 @@ package pages
 import (
 	"testing"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // TestShellWideLayout 宽屏（1180×900，桌面默认窗口）：侧栏标准宽度、标题栏与条目齐全。

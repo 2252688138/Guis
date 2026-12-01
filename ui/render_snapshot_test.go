@@ -20,7 +20,7 @@ import (
 	"strings"
 	"testing"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // snapshotPaint 序列化一幅绘制样式（颜色或渐变端点），保留 3 位小数。

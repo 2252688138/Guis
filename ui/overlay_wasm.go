@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"syscall/js"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // 浏览器端「DOM 叠加层」：把 <video> / <iframe> 这类原生元素按 UI 逻辑矩形

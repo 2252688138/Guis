@@ -8,7 +8,7 @@ package ui
 import (
 	"testing"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // TestTrimNilSafe 回收接口必须对空 App / 空渲染器安全：

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 func TestSaveVersionMigrate(t *testing.T) {

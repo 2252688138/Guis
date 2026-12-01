@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"guis/httpc"
-	"guis/ui"
+	"github.com/2252688138/Guis/httpc"
+	"github.com/2252688138/Guis/ui"
 )
 
 // ---- 页面状态（全部由 netMu 保护，请求在后台 goroutine 里跑）----

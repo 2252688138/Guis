@@ -5,7 +5,7 @@
 
 package ui
 
-import "guis/internal/gpu"
+import "github.com/2252688138/Guis/internal/gpu"
 
 // fadedPaint 返回把 alpha 乘以 op 的颜色（op <= 0、op >= 1 或颜色本就透明时原样返回）。
 //

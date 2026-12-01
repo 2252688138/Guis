@@ -11,7 +11,7 @@ import (
 	"runtime"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // fontCandidates 各平台常见字体文件（依次尝试）。

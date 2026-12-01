@@ -8,7 +8,7 @@ package gpu
 import (
 	"math"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // fboRT 离屏渲染目标（纹理 + 帧缓冲）。

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // consumerCommand 返回一个「只读 stdin 不做事」的命令，用于验证管道后端。

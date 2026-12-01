@@ -31,7 +31,7 @@ package uidsl
 import (
 	"strings"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // Node 一个界面节点的声明。JSON 与 DSL 解析出来的是同一种结构。

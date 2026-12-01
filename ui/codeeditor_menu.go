@@ -4,7 +4,7 @@ package ui
 import (
 	"strings"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // menuItems 右键菜单项（每帧重建；Run 为 nil 的项按禁用处理）。

@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"syscall/js"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 浏览器端窗口层：<canvas> + WebGL 2 + DOM 事件 + requestAnimationFrame。

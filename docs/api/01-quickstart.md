@@ -6,7 +6,7 @@
 ```go
 package main
 
-import "guis/ui"
+import "github.com/2252688138/Guis/ui"
 
 func init() {
     // 必须在 init 里注册：Android 的 NativeActivity 在 dlopen 阶段就回调，
@@ -95,8 +95,8 @@ if v := ui.StartupQuery("case"); v != "" { /* 初始页面 */ }
 go build -o dist/guis.exe ./cmd/gallery
 
 # 带版本信息
-go build -ldflags "-X guis/internal/version.Number=1.2.3 \
-  -X guis/internal/version.Channel=release" -o dist/guis.exe ./cmd/gallery
+go build -ldflags "-X github.com/2252688138/Guis/internal/version.Number=1.2.3 \
+  -X github.com/2252688138/Guis/internal/version.Channel=release" -o dist/guis.exe ./cmd/gallery
 
 # Web：产物 = app.wasm + wasm_exec.js + web/ 下的壳页面
 GOOS=js GOARCH=wasm go build -o web/app.wasm ./cmd/gallery

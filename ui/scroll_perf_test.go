@@ -8,7 +8,7 @@ package ui
 import (
 	"testing"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // testApp 构造不含窗口的 App（滚动逻辑与窗口无关，只依赖滚动状态）。

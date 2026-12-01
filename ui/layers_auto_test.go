@@ -8,7 +8,7 @@ package ui
 import (
 	"testing"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // TestAutoLayerRoots 自动模式：只把「最外层纯静态的不透明容器」标成缓存根。

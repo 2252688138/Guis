@@ -3,7 +3,7 @@ package game_test
 import (
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // TestZeroCopyPresent 零回读呈现通道：硬件后端给出真实显存纹理句柄，

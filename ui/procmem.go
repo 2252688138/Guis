@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"time"
 
-	"guis/internal/procmem"
+	"github.com/2252688138/Guis/internal/procmem"
 )
 
 // 进程内存读写（Cheat Engine 类能力）的框架门面。

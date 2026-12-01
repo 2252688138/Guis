@@ -6,7 +6,7 @@ package pages
 import (
 	"testing"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // TestIconsPageRenders 图标库页：关键节点存在且尺寸有效。

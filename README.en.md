@@ -88,12 +88,33 @@ Recent work focused on list / content pages and a batch of interaction details:
 | Text layout | `x/image/font/opentype` coverage rasterization → GPU grayscale atlas (same approach as gio, crisp CJK) |
 | HiDPI | Per-monitor DPI v2, everything laid out in logical pixels |
 
+## Install
+
+```bash
+# As a dependency (the module root package exposes version / repo metadata)
+go get github.com/2252688138/Guis@latest
+
+# Just want to see it running: install the demos
+go install github.com/2252688138/Guis/cmd/uidemo@latest    # component demo
+go install github.com/2252688138/Guis/cmd/gallery@latest   # full showcase (components + cases + settings)
+```
+
+Your go.mod will contain:
+
+```
+require github.com/2252688138/Guis v1.3.0
+```
+
+Requires **Go ≥ 1.26**. Pure Go, no cgo: it talks to system libraries directly
+(Windows: GDI + OpenGL; Linux: X11/GL; macOS: Cocoa/Metal; Web: WebGL).
+
+
 ## Quick start
 
 ```go
 package main
 
-import "guis/ui"
+import "github.com/2252688138/Guis/ui"
 
 func main() {
     ui.Run(ui.Options{
@@ -174,12 +195,12 @@ One build injects the version into three places:
 
 | Where | How | Read it |
 | --- | --- | --- |
-| Runtime | `-ldflags -X guis/internal/version.Number=...` | `version.String()` / `version.Full()` |
+| Runtime | `-ldflags -X github.com/2252688138/Guis/internal/version.Number=...` | `version.String()` / `version.Full()` |
 | exe file properties | `tools/winres` generates `cmd/gallery/rsrc_windows_*.syso` | right-click → Properties → Details |
 | Installer | `makensis /DVERSION=... /DVI_VERSION=...` | "Apps & features" entry and setup file name |
 
 ```go
-import "guis/internal/version"
+import "github.com/2252688138/Guis/internal/version"
 
 version.String()   // v1.2.0
 version.Title()    // GUIS v1.2.0 (used as the gallery window title)

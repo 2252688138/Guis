@@ -9,7 +9,7 @@ import (
 	"math"
 	"testing"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // TestBarHChart 水平条形：值域含 0、负值向下扩展、命中按类目定位。

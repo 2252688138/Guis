@@ -19,7 +19,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 func main() {

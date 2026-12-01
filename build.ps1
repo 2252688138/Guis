@@ -7,7 +7,7 @@ GUIS 构建脚本：版本号注入 + 体积优化构建 + Windows 资源生成 
   仓库根目录的 VERSION.txt 是唯一来源（语义化版本 x.y.z）。
   脚本读取后做三件事：
     1. 生成 cmd/gallery/rsrc_windows_*.syso（图标 + 文件属性版本，见 tools/winres）
-    2. 通过 -ldflags -X 注入 guis/internal/version.*（运行时 version.String() / version.Full()）
+    2. 通过 -ldflags -X 注入 github.com/2252688138/Guis/internal/version.*（运行时 version.String() / version.Full()）
     3. 传给 NSIS 作为安装器版本与「应用和功能」里的显示版本
   改版本：编辑 VERSION.txt，或用 -Bump patch|minor|major 自动递增。
 
@@ -184,14 +184,20 @@ if ($needRes) {
 }
 
 # ================= 构建 =================
-# 运行时版本信息（guis/internal/version.*）通过链接期变量注入
+# 运行时版本信息（github.com/2252688138/Guis/internal/version.*）通过链接期变量注入
+# 源码仓库地址（GitHub 主仓库 / Gitee 镜像）与 internal/version 默认值同步注入，
+# 需要指向 fork 时用环境变量 GUIS_REPO_GITHUB / GUIS_REPO_GITEE 覆盖。
+$RepoGitHub = if ($env:GUIS_REPO_GITHUB) { $env:GUIS_REPO_GITHUB } else { 'https://github.com/2252688138/Guis' }
+$RepoGitee = if ($env:GUIS_REPO_GITEE) { $env:GUIS_REPO_GITEE } else { 'https://gitee.com/a520/guis' }
 $versionLd = @(
-    "-X guis/internal/version.Number=$Version",
-    "-X guis/internal/version.Commit=$Commit",
-    "-X guis/internal/version.BuildTime=$BuildTime",
-    "-X guis/internal/version.Channel=$Channel",
-    "-X guis/internal/version.Product=$ProductName",
-    "-X guis/internal/version.Company=$Company"
+    "-X github.com/2252688138/Guis/internal/version.Number=$Version",
+    "-X github.com/2252688138/Guis/internal/version.Commit=$Commit",
+    "-X github.com/2252688138/Guis/internal/version.BuildTime=$BuildTime",
+    "-X github.com/2252688138/Guis/internal/version.Channel=$Channel",
+    "-X github.com/2252688138/Guis/internal/version.Product=$ProductName",
+    "-X github.com/2252688138/Guis/internal/version.Company=$Company",
+    "-X github.com/2252688138/Guis/internal/version.RepoGitHub=$RepoGitHub",
+    "-X github.com/2252688138/Guis/internal/version.RepoGitee=$RepoGitee"
 ) -join ' '
 
 if ($Dev) {

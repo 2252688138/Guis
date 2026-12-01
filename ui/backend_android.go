@@ -11,8 +11,8 @@ import (
 	"errors"
 	"time"
 
-	"guis/internal/android"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/android"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // Android 窗口后端：NativeActivity + EGL + GLES 3，触摸事件合成为鼠标事件。

@@ -9,7 +9,7 @@ import (
 	"math/rand"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // benchSkinnedMesh 生成 1000 顶点 / 4 骨 / 每顶点 4 权重的网格。

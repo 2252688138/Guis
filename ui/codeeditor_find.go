@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // 面板度量。

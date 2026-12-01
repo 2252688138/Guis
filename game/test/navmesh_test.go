@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // navTestGrid 构建 n×n 的 1×1 网格导航面（可跳过若干格子模拟墙）。

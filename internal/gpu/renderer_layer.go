@@ -5,7 +5,7 @@
 
 package gpu
 
-import "guis/internal/geom"
+import "github.com/2252688138/Guis/internal/geom"
 
 // LayerBudget 组件栅格缓存（ui 层的 Style.CacheLayer）总预算：基准 6MB，按窗口面积自适应。
 //

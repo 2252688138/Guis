@@ -7,7 +7,7 @@
 
 package ui
 
-import "guis/internal/win32"
+import "github.com/2252688138/Guis/internal/win32"
 
 // ---- 文件对话框 ----
 

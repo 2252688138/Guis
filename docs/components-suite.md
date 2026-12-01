@@ -1,6 +1,6 @@
 # 组件套件补全（P0–P2，约 60 项）
 
-> 目标包 `guis/ui`；演示：`go run ./cmd/gallery --case suite`。
+> 目标包 `github.com/2252688138/Guis/ui`；演示：`go run ./cmd/gallery --case suite`。
 > 约定不变：节点树每帧重建，状态按 `Key` 存在包级 map / 状态对象里；
 > 浮层由对应 `*Layers()` 放在根 `Stack` 末尾。
 

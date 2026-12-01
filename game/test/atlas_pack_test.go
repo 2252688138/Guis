@@ -10,7 +10,7 @@ import (
 	"image/color"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // colored 生成一张纯色小图。

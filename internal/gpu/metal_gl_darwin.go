@@ -10,7 +10,7 @@ package gpu
 import (
 	"unsafe"
 
-	"guis/internal/objc"
+	"github.com/2252688138/Guis/internal/objc"
 )
 
 // Metal 的 GL 调用表：把 glFns 的 51 个入口逐一映射到 Metal 对象与 encoder 操作。

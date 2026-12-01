@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // Markdown 渲染组件（声明式节点，每帧重建）。

@@ -10,7 +10,7 @@ package ui
 import (
 	"syscall/js"
 
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // 浏览器端字体热注入：页面可以在首帧之后再把字体数据推给 Go（window.__guisAddFont），

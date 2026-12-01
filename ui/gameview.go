@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // GameViewOpts GameView 参数（开箱即用的 3D / 2D 游戏视口）。

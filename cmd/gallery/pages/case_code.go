@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // ---- 页面状态 ----

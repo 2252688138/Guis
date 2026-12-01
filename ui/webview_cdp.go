@@ -30,9 +30,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
-	"guis/internal/webcdp"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/webcdp"
 )
 
 // cdpCaptureInterval 取帧间隔（约 15fps：再高会明显吃 CPU）。

@@ -12,7 +12,7 @@ macOS 的 GUI 程序需要 .app bundle，只拷裸二进制会出现 Dock 名称
   Contents/PkgInfo              APPL????
 
 版本号唯一来源是仓库根目录 VERSION.txt，与 build.ps1 / build-multi.ps1 一致，
-通过 -ldflags -X 注入 guis/internal/version.*。
+通过 -ldflags -X 注入 github.com/2252688138/Guis/internal/version.*。
 
 -Zip 会打成可直接分发的 zip，并且**写入 Unix 权限位**（目录 0755、Contents/MacOS/*
 0755、其余 0644）。这一点很关键：Compress-Archive 不写外部属性，macOS 解压后
@@ -61,12 +61,19 @@ try {
 } catch { }
 $BuildTime = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
 
+# 源码仓库地址（GitHub 主仓库 / Gitee 镜像），与 internal/version 默认值同步注入；
+# 需要指向 fork 时用环境变量 GUIS_REPO_GITHUB / GUIS_REPO_GITEE 覆盖。
+$RepoGitHub = if ($env:GUIS_REPO_GITHUB) { $env:GUIS_REPO_GITHUB } else { 'https://github.com/2252688138/Guis' }
+$RepoGitee = if ($env:GUIS_REPO_GITEE) { $env:GUIS_REPO_GITEE } else { 'https://gitee.com/a520/guis' }
+
 $ldflags = @(
     '-s', '-w', '-buildid=',
-    "-X guis/internal/version.Number=$Version",
-    "-X guis/internal/version.Commit=$Commit",
-    "-X guis/internal/version.BuildTime=$BuildTime",
-    "-X guis/internal/version.Channel=$Channel"
+    "-X github.com/2252688138/Guis/internal/version.Number=$Version",
+    "-X github.com/2252688138/Guis/internal/version.Commit=$Commit",
+    "-X github.com/2252688138/Guis/internal/version.BuildTime=$BuildTime",
+            "-X github.com/2252688138/Guis/internal/version.Channel=$Channel",
+    "-X github.com/2252688138/Guis/internal/version.RepoGitHub=$RepoGitHub",
+    "-X github.com/2252688138/Guis/internal/version.RepoGitee=$RepoGitee"
 ) -join ' '
 
 if (-not (Test-Path -LiteralPath $OutDir)) {

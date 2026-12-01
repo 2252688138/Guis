@@ -7,7 +7,7 @@
 
 package ui
 
-import "guis/internal/win32"
+import "github.com/2252688138/Guis/internal/win32"
 
 // trimProcessMemory 把本进程可回收的物理页还给系统（空闲 / 最小化时调用）。
 // Windows 端让系统自行决定工作集大小；其它平台是空实现（见 trim_other.go）。

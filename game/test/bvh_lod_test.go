@@ -10,7 +10,7 @@ import (
 	"math/rand"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 func randomMesh(rnd *rand.Rand, tris int) *game.Mesh {

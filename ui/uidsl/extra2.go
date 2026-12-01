@@ -11,7 +11,7 @@ package uidsl
 import (
 	"strings"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // ---------------- 动画 ----------------

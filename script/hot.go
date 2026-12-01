@@ -13,7 +13,7 @@ import (
 	"os"
 	"time"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // startWatch 启动文件轮询（Interval 为负时不起协程）。

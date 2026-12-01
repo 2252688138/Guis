@@ -8,7 +8,7 @@ package ui
 import (
 	"time"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 主题系统：深色 / 浅色 / 跟随系统。

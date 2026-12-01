@@ -9,7 +9,7 @@ import (
 	"math"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 func TestClipNearSplitsPolygon(t *testing.T) {

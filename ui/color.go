@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // C 颜色构造：支持 "#rgb" "#rrggbb" "#rrggbbaa" "rgb(1,2,3)" 以及 uint32 0xRRGGBB。

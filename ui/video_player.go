@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"math"
 
-	"guis/internal/geom"
+	"github.com/2252688138/Guis/internal/geom"
 )
 
 // 播放器组件（参考流媒体站点：金色进度条 + 无底图标按钮 + 右侧倍速面板）。

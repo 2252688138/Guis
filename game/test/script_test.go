@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // TestScriptBasics 变量、运算、字符串拼接、条件与循环。

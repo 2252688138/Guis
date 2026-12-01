@@ -15,7 +15,7 @@ import (
 	"image/png"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // pngURI 生成一张 w×h 单色 PNG 的 data URI。

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // TestClipTextWidth 浮层文字按像素宽截断：中文不会溢出容器。

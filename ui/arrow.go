@@ -6,8 +6,8 @@
 package ui
 
 import (
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 子菜单指示三角：用一张预生成的抗锯齿三角形纹理绘制。

@@ -1,11 +1,11 @@
 # GUIS 组件模块化清单（一键引入）
 
 所有组件都在 `ui` 包内，**按文件分模块**，彼此无隐式依赖：每个组件只依赖
-`guis/internal/*`（geom / gpu / text / win32）与本包基础节点（`Box/Row/Column/Stack/Text`），
+`github.com/2252688138/Guis/internal/*`（geom / gpu / text / win32）与本包基础节点（`Box/Row/Column/Stack/Text`），
 把它们连同 `internal/` 一起拷进新项目即可使用（`go.mod` 里 module 名改成自己的）。
 
 ```go
-import "guis/ui"
+import "github.com/2252688138/Guis/ui"
 ```
 
 ---

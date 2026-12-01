@@ -73,7 +73,7 @@ ui.UpdatePanelView(cfg)               // 现成的更新面板节点
 ## 5. 版本信息
 
 ```go
-import "guis/internal/version"
+import "github.com/2252688138/Guis/internal/version"
 
 version.Number      // "0.1.0"（构建期 -ldflags 覆盖）
 version.String()    // "v0.1.0"
@@ -88,10 +88,10 @@ version.Parse("1.2.3-rc1")   // (1, 2, 3, "rc1", nil)
 构建期注入：
 
 ```bash
-go build -ldflags "-X guis/internal/version.Number=1.3.0 \
-  -X guis/internal/version.Channel=release \
-  -X guis/internal/version.Commit=$(git rev-parse --short HEAD) \
-  -X guis/internal/version.BuildTime=$(date -u +%FT%TZ)"
+go build -ldflags "-X github.com/2252688138/Guis/internal/version.Number=1.3.0 \
+  -X github.com/2252688138/Guis/internal/version.Channel=release \
+  -X github.com/2252688138/Guis/internal/version.Commit=$(git rev-parse --short HEAD) \
+  -X github.com/2252688138/Guis/internal/version.BuildTime=$(date -u +%FT%TZ)"
 ```
 
 ## 6. 窗口图标

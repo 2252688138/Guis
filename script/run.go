@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"guis/ui"
+	"github.com/2252688138/Guis/ui"
 )
 
 // RunFile 用脚本启动应用（阻塞到窗口关闭）。

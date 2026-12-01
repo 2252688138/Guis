@@ -15,8 +15,8 @@ import (
 	"fmt"
 	"os"
 
-	"guis/script"
-	"guis/ui"
+	"github.com/2252688138/Guis/script"
+	"github.com/2252688138/Guis/ui"
 )
 
 func main() {

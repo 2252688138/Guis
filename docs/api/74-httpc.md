@@ -1,10 +1,10 @@
 <!-- group: 系统能力 -->
-# 网络请求 · guis/httpc（类 axios 客户端）
+# 网络请求 · github.com/2252688138/Guis/httpc（类 axios 客户端）
 
-`guis/httpc` 是框架内置的 HTTP 客户端：实例化配置、拦截器、超时与取消、重试退避、代理、Cookie、压缩、multipart、上传下载进度、并发限流、统一错误类型一应俱全，用法对齐 Node / 浏览器的 axios。只依赖标准库（brotli 解压用仓库已有依赖），可以脱离 `ui` 单独使用。
+`github.com/2252688138/Guis/httpc` 是框架内置的 HTTP 客户端：实例化配置、拦截器、超时与取消、重试退避、代理、Cookie、压缩、multipart、上传下载进度、并发限流、统一错误类型一应俱全，用法对齐 Node / 浏览器的 axios。只依赖标准库（brotli 解压用仓库已有依赖），可以脱离 `ui` 单独使用。
 
 ```go
-import "guis/httpc"
+import "github.com/2252688138/Guis/httpc"
 ```
 
 ## 1. 快速上手

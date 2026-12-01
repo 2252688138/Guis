@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // 组件库：在基础节点（Box/Row/Column/Stack/Text/Button）之上组合出的控件。

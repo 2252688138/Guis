@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // TestForEachLineMatchesSplit 逐行迭代必须与旧的 splitLines 完全等价

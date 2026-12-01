@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // codeTokKind 词法单元类别（决定颜色）。

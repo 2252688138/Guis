@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // 构建一个带 3D 场景的引擎。

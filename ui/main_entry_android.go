@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"guis/internal/android"
+	"github.com/2252688138/Guis/internal/android"
 )
 
 var (

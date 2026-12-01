@@ -11,7 +11,7 @@ import (
 	"math"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // solidTex 生成 w×h 的不透明纯色纹理。

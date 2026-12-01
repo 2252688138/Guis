@@ -20,8 +20,8 @@ import (
 	"sync"
 	"time"
 
-	"guis/internal/version"
-	"guis/ui"
+	"github.com/2252688138/Guis/internal/version"
+	"github.com/2252688138/Guis/ui"
 )
 
 const (

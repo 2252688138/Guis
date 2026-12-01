@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"guis/internal/win32"
+	"github.com/2252688138/Guis/internal/win32"
 )
 
 // 系统解码器回退（Windows Media Foundation）。

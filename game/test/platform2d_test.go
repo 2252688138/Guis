@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // absf 浮点绝对值（float32），测试内自用。

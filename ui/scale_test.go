@@ -8,7 +8,7 @@ package ui
 import (
 	"testing"
 
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // TestSuperSampleForDPI 自动档现在是 1:1（超采样下字形会被降采样发虚、

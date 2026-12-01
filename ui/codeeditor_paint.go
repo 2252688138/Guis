@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
-	"guis/internal/text"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/text"
 )
 
 // codeMetrics 绘制期度量（每帧算一次）。

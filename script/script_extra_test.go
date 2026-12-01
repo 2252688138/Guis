@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"guis/ui/uidsl"
+	"github.com/2252688138/Guis/ui/uidsl"
 )
 
 func mustDo(t *testing.T, e *Engine, src string) {

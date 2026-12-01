@@ -12,7 +12,7 @@ import (
 	"math"
 	"testing"
 
-	"guis/game"
+	"github.com/2252688138/Guis/game"
 )
 
 // wavBytes 生成 16bit 单声道 PCM 的 WAV 字节。

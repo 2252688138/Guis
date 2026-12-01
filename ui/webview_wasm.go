@@ -22,8 +22,8 @@ import (
 	"strings"
 	"syscall/js"
 
-	"guis/internal/geom"
-	"guis/internal/gpu"
+	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // iframeBackend 浏览器端内核。
