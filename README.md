@@ -125,7 +125,7 @@ go install github.com/2252688138/Guis/cmd/gallery@latest   # 全量示例（组�
 引用的 go.mod 会写成：
 
 ```
-require github.com/2252688138/Guis v1.3.0
+require github.com/2252688138/Guis v1.3.1
 ```
 
 要求 **Go ≥ 1.26**；框架纯 Go、零 cgo，运行时直接调用系统库

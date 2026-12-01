@@ -102,7 +102,7 @@ go install github.com/2252688138/Guis/cmd/gallery@latest   # full showcase (comp
 Your go.mod will contain:
 
 ```
-require github.com/2252688138/Guis v1.3.0
+require github.com/2252688138/Guis v1.3.1
 ```
 
 Requires **Go ≥ 1.26**. Pure Go, no cgo: it talks to system libraries directly
