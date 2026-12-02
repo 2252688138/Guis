@@ -74,7 +74,15 @@ func TestSocks5HandshakeErrors(t *testing.T) {
 
 // TestSocks5DialContextUnsupportedNetwork 验证非 TCP 网络报错。
 func TestSocks5DialContextUnsupportedNetwork(t *testing.T) {
-	u, _ := url.Parse("socks5://127.0.0.1:1080")
+	// 代理地址不能写死 127.0.0.1:1080：开发机装了代理软件时该端口有服务在听，
+	// 「代理不可达应报错」就会假失败。改为临时申请一个端口后立即释放。
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("申请空闲端口失败: %v", err)
+	}
+	addr := l.Addr().String()
+	_ = l.Close()
+	u, _ := url.Parse("socks5://" + addr)
 	dial := socks5DialContext(u, &net.Dialer{Timeout: time.Second})
 	if _, err := dial(context.Background(), "udp", "1.2.3.4:53"); err == nil {
 		t.Fatal("udp 应被拒绝")

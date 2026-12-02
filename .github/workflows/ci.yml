@@ -38,6 +38,22 @@ jobs:
       - name: 单测
         run: go test ./ui/... -count=1
 
+      # 单测补齐：此前门禁只跑 ./ui/...，internal / httpc / netx / grpcx / netplay / script
+      # 长期没有回归覆盖。只在 Windows runner 上放开（这些包含窗口、进程内存等平台绑定
+      # 测试，需各自 runner 的环境单独调通）。首轮失败重跑一次，吸收 CI 高负载下已知的
+      # 环境敏感 flaky（例如进程内存扫描测试，本地单独跑稳定通过）。
+      - name: 单测（全包 · Windows）
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $pkgs = "./internal/... ./httpc/... ./netx/... ./grpcx/... ./netplay/... ./script/..."
+          go test $pkgs -count=1
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::warning::首轮单测有失败，重跑一次（高负载敏感的测试在 CI 上偶发）"
+            go test $pkgs -count=1
+          }
+          exit $LASTEXITCODE
+
       # 文档滞后门禁：docs/api 里用反引号引用的标识符必须真实存在于导出 API。
       - name: 文档与 API 一致性
         shell: pwsh
