@@ -42,7 +42,7 @@ jobs:
       - name: 单测
         run: go test ./ui/... -count=1
 
-      # 单测补齐：此前门禁只跑 ./ui/...，internal / httpc / netx / grpcx / netplay / script
+      # 单测补齐：此前门禁只跑 ./ui/...，internal / httpc / netx / grpcx / netplay / script / game
       # 长期没有回归覆盖。只在 Windows runner 上放开（这些包含窗口、进程内存等平台绑定
       # 测试，需各自 runner 的环境单独调通）。首轮失败重跑一次，吸收 CI 高负载下已知的
       # 环境敏感 flaky（例如进程内存扫描测试，本地单独跑稳定通过）。
@@ -50,13 +50,45 @@ jobs:
         if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
-          $pkgs = "./internal/... ./httpc/... ./netx/... ./grpcx/... ./netplay/... ./script/..."
+          $pkgs = "./internal/... ./httpc/... ./netx/... ./grpcx/... ./netplay/... ./script/... ./game/"
           go test $pkgs -count=1
           if ($LASTEXITCODE -ne 0) {
             Write-Host "::warning::首轮单测有失败，重跑一次（高负载敏感的测试在 CI 上偶发）"
             go test $pkgs -count=1
           }
           exit $LASTEXITCODE
+
+      # game 引擎回归门禁：game/test 是 46 个外部测试包（package game_test），已入库。
+      # 两个坑都踩过，别改回去：
+      #   1) -coverpkg=./game/ 对独立外部测试包不生效（只输出 [no statements]），
+      #      要把它们的执行计入 game 包必须用 -coverpkg=all；
+      #   2) -coverprofile 必须写成「空格分隔」（-coverprofile game_cov.out），
+      #      等号写法在 go1.26 会被当成包名，报 "FAIL ... [setup failed]"。
+      - name: 单测与覆盖率（game）
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          go test ./game/... -count=1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go test -coverprofile game_cov.out -coverpkg all ./game/test/ -count=1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # 总数里混着没被执行到的包，只统计 game 包自己的语句（排除 game/test 自身）
+          $total = 0; $hit = 0
+          Get-Content game_cov.out | Select-Object -Skip 1 | ForEach-Object {
+            $p = $_ -split ' '
+            if ($p.Count -lt 3) { return }
+            $loc = ($p[0] -split ':')[0]
+            if ($loc -notlike 'github.com/2252688138/Guis/game/*') { return }
+            if ($loc -like 'github.com/2252688138/Guis/game/test/*') { return }
+            $total += [int]$p[1]
+            if ([int]$p[2] -gt 0) { $hit += [int]$p[1] }
+          }
+          if ($total -gt 0) {
+            Write-Host ("game 包覆盖率：{0:N1}%（{1}/{2} 语句）" -f (100.0*$hit/$total), $hit, $total)
+          } else {
+            Write-Host "::warning::game_cov.out 里没有 game 包的语句，覆盖率统计口径可能失效"
+          }
+          exit 0
 
       # 文档滞后门禁：docs/api 里用反引号引用的标识符必须真实存在于导出 API。
       - name: 文档与 API 一致性
