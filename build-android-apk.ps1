@@ -20,6 +20,10 @@ GUIS 组件演示（gallery）Android 构建脚本：NDK 编 libgallery.so → a
 ./build-android-apk.ps1                                # 3 个 ABI + 签名 → gallery.apk
 ./build-android-apk.ps1 -Abi arm64-v8a                 # 只编 64 位（最快）
 ./build-android-apk.ps1 -NoPackage                     # 只编 so，不打包 APK
+
+  # 发布版（正式 keystore 签名；密码别写进仓库，存 .zym/android/ 下自用）
+  ./build-android-apk.ps1 -Abi arm64-v8a -OutDir dist/android-gallery-release `
+      -Keystore .zym\android\gallery-release.jks -KeyAlias gallery -StorePass '***' -KeyPass '***'
 #>
 param(
     [ValidateSet('arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64', 'all')]
@@ -27,7 +31,13 @@ param(
     [switch]$NoPackage,
     [string]$OutDir = 'dist/android-gallery',
     [string]$AndroidPackage = 'com.guis.gallery',
-    [string]$LibName = 'gallery'
+    [string]$LibName = 'gallery',
+    # 签名：不传 -Keystore 则用 .zym/android/debug.jks（开发用）；
+    # 发布版传正式 keystore 与对应密码 / 别名。
+    [string]$Keystore,
+    [string]$KeyAlias = 'guis',
+    [string]$StorePass = 'android',
+    [string]$KeyPass = 'android'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -220,22 +230,31 @@ Write-Host '[apk] zipalign' -ForegroundColor Cyan
 & $zipalign -f -p 4 $unsigned $aligned
 if ($LASTEXITCODE -ne 0) { throw 'zipalign 失败' }
 
-# debug 签名（keystore 放 .zym 下，已被 .gitignore 忽略；换正式签名改这三个 -Pass 参数即可）
+# 签名：默认 debug.jks（keystore 放 .zym 下，已被 .gitignore 忽略）。
+# 发布版用 -Keystore / -KeyAlias / -StorePass / -KeyPass 传入正式证书：
+#   ./build-android-apk.ps1 -Abi arm64-v8a -Keystore .zym\android\gallery-release.jks `
+#       -KeyAlias gallery -StorePass '***' -KeyPass '***'
 $ksDir = '.zym\android'
 New-Item -ItemType Directory -Force -Path $ksDir | Out-Null
-$ks = Join-Path $ksDir 'debug.jks'
-if (-not (Test-Path $ks)) {
-    Write-Host "[apk] 生成 debug 签名 $ks" -ForegroundColor Cyan
-    $keytool = 'keytool'
-    & $keytool -genkeypair -v -keystore $ks -storepass android -keypass android `
-        -alias guis -keyalg RSA -keysize 2048 -validity 10000 `
-        -dname 'CN=GUIS Debug, O=GUIS, C=CN' | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'keytool 生成签名失败（需要 JDK）' }
+if ($Keystore) {
+    $ks = $Keystore
+    if (-not (Test-Path $ks)) { throw "keystore 不存在：$ks" }
+    Write-Host "[apk] 使用指定签名 $ks（alias=$KeyAlias）" -ForegroundColor Cyan
+} else {
+    $ks = Join-Path $ksDir 'debug.jks'
+    if (-not (Test-Path $ks)) {
+        Write-Host "[apk] 生成 debug 签名 $ks" -ForegroundColor Cyan
+        $keytool = 'keytool'
+        & $keytool -genkeypair -v -keystore $ks -storepass android -keypass android `
+            -alias guis -keyalg RSA -keysize 2048 -validity 10000 `
+            -dname 'CN=GUIS Debug, O=GUIS, C=CN' | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'keytool 生成签名失败（需要 JDK）' }
+    }
 }
 
 Write-Host '[apk] apksigner 签名' -ForegroundColor Cyan
-& $apksigner sign --ks $ks --ks-pass pass:android --key-pass pass:android `
-    --ks-key-alias guis --out $signedApk $aligned
+& $apksigner sign --ks $ks --ks-pass "pass:$StorePass" --key-pass "pass:$KeyPass" `
+    --ks-key-alias $KeyAlias --out $signedApk $aligned
 if ($LASTEXITCODE -ne 0) { throw 'apksigner 签名失败' }
 
 & $apksigner verify --print-certs $signedApk | Select-Object -First 6 | Write-Host
