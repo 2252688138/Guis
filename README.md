@@ -464,6 +464,8 @@ guis/
 │   ├── style.go   样式 DSL
 │   └── debug.go   布局树打印
 ├── httpc/         类 axios 的 HTTP 客户端（实例配置/拦截器/重试/进度/multipart/wasm 降级）
+├── netx/          裸传输层：TCP 长度前缀分帧 / UDP 连接式与监听式收发
+├── grpcx/         轻量 gRPC 客户端与服务端（零第三方依赖，默认 JSON codec）
 ├── internal/
 │   ├── gpu/       GLSL 着色器、批处理、纹理、裁剪
 │   ├── text/      opentype 字形光栅化、图集、度量

@@ -37,16 +37,7 @@ func encodeMessage(msg []byte) ([]byte, error) {
 	return frame, nil
 }
 
-// appendMessage 把一条消息帧追加到 dst（避免重复分配，流式发送用）。
-func appendMessage(dst, msg []byte) ([]byte, error) {
-	if len(msg) > MaxMessageSize {
-		return nil, ErrMessageTooLarge
-	}
-	var hdr [frameHeaderSize]byte
-	binary.BigEndian.PutUint32(hdr[1:], uint32(len(msg)))
-	dst = append(dst, hdr[:]...)
-	return append(dst, msg...), nil
-}
+// 消息帧只由 encodeMessage 生成：SendMsg 每条消息单独写 pipe，不需要批量拼接。
 
 // decodeMessage 从 r 读出一条消息（max<=0 时用 MaxMessageSize）。
 // 对端关闭且没有任何数据时返回 io.EOF。

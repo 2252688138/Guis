@@ -361,7 +361,6 @@ type Stream struct {
 	resp     *http.Response
 	doErr    error
 	header   Metadata
-	trailer  Metadata
 	recvDone bool
 	sendDone bool
 	mu       sync.Mutex

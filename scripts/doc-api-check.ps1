@@ -41,7 +41,9 @@ try {
     # 采集范围必须与文档覆盖面一致，否则「文档引用了别的包的符号」会被误判成 API 缺失。
     $morePkgs = @(
         './httpc/', './netplay/', './game/', './internal/plugins/', './internal/webcdp/',
-        './internal/office/', './internal/geom/', './internal/audio/', './internal/display/', './internal/text/'
+        './internal/office/', './internal/geom/', './internal/audio/', './internal/display/', './internal/text/',
+        # netx / grpcx 是后加的独立包，文档（75-netx.md / 76-grpcx.md）同样覆盖它们
+        './netx/', './grpcx/'
     )
     foreach ($pkg in (@($Package, $PackageExtra) + $morePkgs)) {
         if (-not $pkg) { continue }
