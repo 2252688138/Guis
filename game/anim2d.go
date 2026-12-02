@@ -115,7 +115,6 @@ func (a *SpriteAnim) Update(dt float32) []int {
 		}
 	} else {
 		if idx >= n {
-			idx = n - 1
 			a.Done = true
 			fired = a.eventsBetween(a.last, n-1)
 			a.last = n - 1

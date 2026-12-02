@@ -13,6 +13,9 @@ linters:
   enable:
     # 与 go vet 对齐；ui 包当前零告警，作为基线门禁
     - govet
+    # staticcheck：振动「赋值未使用 / 循环无条件终止 / 参数非法」一类真 bug
+    # （本轮审查就是这样抓到 ffprobe 比特率 base 传错的）
+    - staticcheck
     # 赋值后未使用，纯 bug 探测器，误报极低
     - ineffassign
     # 拼写错误（注释/字符串），只认大小写敏感的真正拼错
@@ -20,6 +23,32 @@ linters:
   settings:
     misspell:
       locale: US
+    # staticcheck 分诊策略：只留「能抓真 bug」的检查（赋值未使用 SA4006、循环无条件终止
+    # SA4004、strconv/格式化参数非法 SA1030 等）。下列排除项各自的理由：
+    #   U1000   —— 119 处未使用私有符号，绝大多数是跨平台预留的 Win32/GL 绑定，
+    #               编译器本就会裁剪，清理属于独立工程（需多平台交叉验证）
+    #   SA1019  —— 平台层仍在用 syscall.StringToUTF16（含 NUL 会 panic，语义不同）
+    #   S1xxx / S1029 / SA6003 / SA9003 —— 纯风格与性能建议，无正确性收益
+    #   SA4003  —— 测试里对 int16 满量程的断言恒不成立，属测试表达方式问题
+    staticcheck:
+      checks:
+        - all
+        - "-ST1000"
+        - "-ST1003"
+        - "-ST1016"
+        - "-ST1020"
+        - "-ST1021"
+        - "-ST1022"
+        - "-ST1023"
+        - "-U1000"
+        - "-S1001"
+        - "-S1009"
+        - "-S1016"
+        - "-S1029"
+        - "-SA1019"
+        - "-SA4003"
+        - "-SA6003"
+        - "-SA9003"
   exclusions:
     # 平台绑定层是手写 syscall / unsafe 结构与第三方移植代码，
     # 不适配 Go 风格检查（与 CI 里「只 vet ./ui/...」的判断一致）。

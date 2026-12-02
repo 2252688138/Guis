@@ -538,14 +538,14 @@ func FindProcesses(nameLike string) ([]ProcInfo, error) {
 	var out []ProcInfo
 	var pe processEntry32W
 	pe.Size = uint32(unsafe.Sizeof(pe))
-	r, _, e := procProcess32FirstW.Call(snap, uintptr(unsafe.Pointer(&pe)))
+	r, _, _ := procProcess32FirstW.Call(snap, uintptr(unsafe.Pointer(&pe)))
 	for r != 0 {
 		name := syscall.UTF16ToString(pe.ExeFile[:])
 		if needle == "" || strings.Contains(strings.ToLower(name), needle) {
 			pid := pe.ProcessID
 			out = append(out, ProcInfo{PID: int(pid), Name: name, Path: processPath(pid)})
 		}
-		r, _, e = procProcess32NextW.Call(snap, uintptr(unsafe.Pointer(&pe)))
+		r, _, _ = procProcess32NextW.Call(snap, uintptr(unsafe.Pointer(&pe)))
 	}
 	if len(out) == 0 && needle != "" {
 		return nil, nil

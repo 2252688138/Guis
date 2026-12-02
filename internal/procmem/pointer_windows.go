@@ -84,25 +84,24 @@ func FindPointerChains(p *Process, target uintptr, opt ChainOptions) ([][]uintpt
 				}
 				// 在 cands 中找 c ∈ [val, val+MaxOffset] 的最近一项。
 				idx := sort.Search(len(cands), func(k int) bool { return cands[k] >= val })
-				for ; idx < len(cands); idx++ {
+				// 只需要最近的一个候选：cands 已排序，第一个候选的偏差若已超出
+				// MaxOffset，后面只会更远。原写法用 for 但体内每条路径都 return，
+				// 实际只迭代一次（staticcheck SA4004），这里改成等价的 if 更直白。
+				if idx < len(cands) {
 					c := cands[idx]
-					d := c - val
-					if d > opt.MaxOffset {
-						break
+					if d := c - val; d <= opt.MaxOffset {
+						if _, dup := seen[slot]; !dup {
+							seen[slot] = struct{}{}
+							ch := append([]uintptr{d}, chains[c]...)
+							chains[slot] = ch
+							results = append(results, append([]uintptr{slot}, ch...))
+							next = append(next, slot)
+							if len(results) >= opt.MaxResults {
+								full = true
+								return false
+							}
+						}
 					}
-					if _, dup := seen[slot]; dup {
-						return true
-					}
-					seen[slot] = struct{}{}
-					ch := append([]uintptr{d}, chains[c]...)
-					chains[slot] = ch
-					results = append(results, append([]uintptr{slot}, ch...))
-					next = append(next, slot)
-					if len(results) >= opt.MaxResults {
-						full = true
-						return false
-					}
-					return true
 				}
 				return true
 			})
