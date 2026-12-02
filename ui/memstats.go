@@ -8,9 +8,11 @@ package ui
 import (
 	"fmt"
 	"os"
+	"math"
 	"runtime"
 	"runtime/debug"
 	"strconv"
+	"time"
 )
 
 // memStatsEnabled 由环境变量 GUIS_MEMSTATS=1 开启：每 120 帧输出一次内存构成，
@@ -54,6 +56,7 @@ func applyHeapLimit() {
 		return
 	}
 	debug.SetMemoryLimit(int64(heapLimitMB) << 20)
+	heapGCGuard()
 }
 
 func (a *App) logMemStats() {
@@ -87,7 +90,7 @@ func (a *App) logMemStats() {
 		a.textures.mu.Unlock()
 	}
 	fmt.Fprintf(os.Stderr,
-		"[guis] frames=%d heap=%.1fMB inuse=%.1fMB sys=%.1fMB gc=%d fonts=%d atlas=%.1fMB images=%d imgtex=%.1fMB charttex=%.1fMB offscreen=%.1fMB verts=%.1fMB layers=%.1fMB/%d\n",
+		"[guis] frames=%d heap=%.1fMB inuse=%.1fMB sys=%.1fMB gc=%d fonts=%d atlas=%.1fMB images=%d imgtex=%.1fMB charttex=%.1fMB offscreen=%.1fMB verts=%.1fMB layers=%.1fMB/%d heapSys=%.1fMB heapIdle=%.1fMB heapRel=%.1fMB stack=%.1fMB other=%.1fMB\n",
 		a.frameCount,
 		float64(m.HeapAlloc)/(1<<20),
 		float64(m.HeapInuse)/(1<<20),
@@ -97,5 +100,55 @@ func (a *App) logMemStats() {
 		float64(a.chartBytes)/(1<<20),
 		float64(off)/(1<<20),
 		float64(vertBytes)/(1<<20),
-		float64(a.layerBytes())/(1<<20), len(a.layers))
+		float64(a.layerBytes())/(1<<20), len(a.layers),
+		float64(m.HeapSys)/(1<<20), float64(m.HeapIdle)/(1<<20),
+		float64(m.HeapReleased)/(1<<20), float64(m.StackSys)/(1<<20), float64(m.OtherSys)/(1<<20))
+}
+
+// startStartupTrim 启动后一次性把「启动峰值」留下的空闲 arena 还给系统。
+//
+// 启动期要付一次性的重活（工作区索引、字体图集、片头视频解码缓冲），Go 的
+// scavenger 是懒回收，这些页会一直挂在 Go 的 sys 里（实测 heap 只有 40MB 时
+// sys 仍 222MB、进程常驻 250MB）。等界面稳定后主动 GC + 归还一次，
+// 常驻能直接砍掉一半；之后正常使用再长回来也只是按需分配。
+func startStartupTrim() {
+	delay := 45 * time.Second
+	if v := os.Getenv("GUIS_STARTUP_TRIM_S"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n >= 0 {
+			delay = time.Duration(n) * time.Second
+		}
+	}
+	if delay <= 0 {
+		return
+	}
+	time.AfterFunc(delay, func() {
+		debug.FreeOSMemory()
+		if memStatsEnabled {
+			var m runtime.MemStats
+			runtime.ReadMemStats(&m)
+			fmt.Fprintf(os.Stderr, "[guis] startup-trim heap=%.1fMB sys=%.1fMB released=%.1fMB\n",
+				float64(m.HeapAlloc)/(1<<20), float64(m.Sys)/(1<<20), float64(m.HeapReleased)/(1<<20))
+		}
+	})
+}
+
+// heapGCGuard 防呆：内存上限设得比存活堆还低时，Go 会疯狂 GC —— 实测
+// GUIS_HEAP_MB=96 时 20 秒内跑了 2349 次 GC（约 117 次/秒），进程 CPU
+// 从 0.6% 飙到 10%、界面掉帧。这里启动后采样 3 秒的 GC 速率，过热就把上限
+// 自动撤销，宁可多占点内存也不要卡。
+func heapGCGuard() {
+	go func() {
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		time.Sleep(3 * time.Second)
+		runtime.ReadMemStats(&m1)
+		rate := float64(m1.NumGC-m0.NumGC) / 3
+		if rate <= 25 {
+			return
+		}
+		debug.SetMemoryLimit(math.MaxInt64)
+		if memStatsEnabled {
+			fmt.Fprintf(os.Stderr, "[guis] heap 上限 %dMB 过低（GC %.0f 次/秒），已自动撤销\n", heapLimitMB, rate)
+		}
+	}()
 }

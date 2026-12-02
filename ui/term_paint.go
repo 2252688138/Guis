@@ -23,14 +23,7 @@ type termRenderWin struct {
 
 // termMetrics 依据控件矩形推导单元格尺寸与列数/行数。
 func termMetrics(a *App, st *TermState, r geom.Rect) termRenderWin {
-	size := st.FontSize
-	if size <= 0 {
-		size = 13
-	}
-	family := st.FontFamily
-	if family == "" {
-		family = codeFontFamily()
-	}
+	size, family, cols, rows, autoSize := st.paintMetrics()
 	f := a.fonts.getFamily(size, 400, family)
 	if f == nil {
 		return termRenderWin{}
@@ -43,9 +36,7 @@ func termMetrics(a *App, st *TermState, r geom.Rect) termRenderWin {
 	if cellH <= 0 {
 		cellH = size * 1.35
 	}
-	cols := st.Cols
-	rows := st.Rows
-	if st.AutoSize && r.W > 0 && r.H > 0 {
+	if autoSize && r.W > 0 && r.H > 0 {
 		cols = int((r.W - termPadX*2) / cellW)
 		rows = int((r.H - termPadY*2) / cellH)
 		if cols < 2 {

@@ -17,13 +17,13 @@ import (
 )
 
 var (
-	termMu         sync.Mutex
-	termState      *ui.TermState
-	termProc       *ui.TermProc
-	termStatus     = "未启动：点「启动 shell」运行本地命令"
-	termFontPx     float32 = 13
-	termAutoThm            = true
-	termNeedFocus          = true
+	termMu        sync.Mutex
+	termState     *ui.TermState
+	termProc      *ui.TermProc
+	termStatus            = "未启动：点「启动 shell」运行本地命令"
+	termFontPx    float32 = 13
+	termAutoThm           = true
+	termNeedFocus         = true
 	// termEchoMode 没有可用 PTY（或 PTY 不产出）时把键盘输入本地回显，
 	// 至少让用户看得到「能输入」，而不是一片死黑。
 	termEchoMode = true
@@ -53,7 +53,7 @@ func ensureTerm() *ui.TermState {
 	defer termMu.Unlock()
 	if termState == nil {
 		t := ui.NewTermState("gallery-term")
-		t.FontSize = termFontPx
+		t.SetFontSize(termFontPx)
 		t.ScrollMax = 5000
 		t.Theme = ui.DefaultTermTheme()
 		t.OnContextMenu = func(x, y float32) {
@@ -132,7 +132,7 @@ func termColorDemo() []byte {
 	sb.WriteString("\r\n")
 
 	sb.WriteString("  样式   ")
-	sb.WriteString("\x1b[1m粗体\x1b[0m \x1b[2m暗淡\x1b[0m \x1b[3m斜体\x1b[0m ") 
+	sb.WriteString("\x1b[1m粗体\x1b[0m \x1b[2m暗淡\x1b[0m \x1b[3m斜体\x1b[0m ")
 	sb.WriteString("\x1b[4m下划线\x1b[0m \x1b[7m反显\x1b[0m \x1b[9m删除线\x1b[0m")
 	sb.WriteString("\r\n")
 
@@ -262,7 +262,8 @@ func termCase() *ui.Node {
 	if termAutoThm {
 		t.Theme = ui.DefaultTermTheme()
 	}
-	t.FontSize = termFontPx
+	// 字号走加锁 setter：后台 goroutine 首次启动 shell 时也会读写同一字段。
+	t.SetFontSize(termFontPx)
 
 	head := pageHead("伪终端",
 		"xterm 风格 VT/ANSI 终端 · 内置 ConPTY(pmx) 本地 shell · 回看 / 选区 / 复制粘贴")

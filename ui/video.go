@@ -291,6 +291,10 @@ type Player struct {
 	Locked bool
 	// AutoHide 播放中自动隐藏控制条（鼠标移动/暂停时显示）。
 	AutoHide bool
+	// SoftRedraw 帧推进只发「软请求」：允许被空闲慢帧节流（8~12fps）。
+	// 桌宠这类常驻小动画用它，避免以视频原生帧率驱动整窗重绘。
+	SoftRedraw bool
+
 	// HideControls 不显示控制条（纯画面）。
 	HideControls bool
 	// Fullscreen 铺满整窗：VideoPlayer 通过窗口根层 portal 渲染，嵌在固定高度 /
@@ -625,6 +629,15 @@ func (p *Player) Play() {
 		if p.OnPlay != nil {
 			p.OnPlay()
 		}
+	}
+	p.requestRedraw()
+}
+
+// requestRedraw 按 SoftRedraw 选择硬 / 软请求。
+func (p *Player) requestRedraw() {
+	if p != nil && p.SoftRedraw {
+		RequestRedrawSoft()
+		return
 	}
 	RequestRedraw()
 }

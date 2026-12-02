@@ -30,10 +30,14 @@ jobs:
       - name: go build
         run: go build ./...
 
-      # 只 vet ./ui/...：internal/win32 的 unsafe.Pointer 与 internal/gpu 的 unkeyed
-      # 结构体字面量属于既有绑定写法（不是 bug），纳入严格检查会让 CI 永远红。
+      # 全包 vet（含 internal / game / cmd，不再只查 ./ui/...）。
+      # 只关掉两条与既有绑定写法冲突的分析器：
+      #   unsafeptr——internal/win32 / internal/gpu 里 uintptr ↔ unsafe.Pointer 的
+      #     Win32 / WGL / purego 绑定转换（合法但 vet 无法静态证明）；
+      #   composites——无键结构体字面量（同样的绑定风格）。
+      # 其余检查项覆盖全仓库，包括风险最高的 unsafe 层。
       - name: go vet
-        run: go vet ./ui/...
+        run: go vet -unsafeptr=false -composites=false ./...
 
       - name: 单测
         run: go test ./ui/... -count=1
@@ -59,16 +63,14 @@ jobs:
         shell: pwsh
         run: ./scripts/doc-api-check.ps1
 
-      # 数据竞争只在 Linux 跑（Windows 上 -race 需要 cgo/gcc，自建环境常缺）
+      # 数据竞争只在 Linux 跑（Windows 上 -race 需要 cgo/gcc，自建环境常缺）。
+      # 此前排除 TestGalleryCacheRoots：terminal 页首次进入自动起 shell，后台
+      # goroutine 的 ensureLocked 读写 TermState.FontSize，而渲染线程直接赋值。
+      # 现已修复：字号读写统一走 TermState.mu（SetFontSize / paintMetrics），
+      # 用例全量跑，不再 skip。
       - name: 数据竞争
         if: matrix.os == 'ubuntu-latest'
-        run: |
-          # 已知竞争（演示页写法，单独排期）：TestGalleryCacheRoots 会遍历 gallery
-          # 全部页面，触发 terminal 页「首次进入自动起 shell」；后台 goroutine 里
-          # StartShell -> TermState.ensure() 加锁读 t.FontSize，而渲染线程在
-          # cmd/gallery/pages/case_term.go 里无锁写同一个字段（ui/term.go:263）。
-          # 先排除该用例，其余用例仍全量跑 -race。
-          go test ./ui/ -count=1 -race -skip 'TestGalleryCacheRoots'
+        run: go test ./ui/ -count=1 -race
 
   crossbuild:
     name: 交叉编译（wasm / android / darwin）

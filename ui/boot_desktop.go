@@ -17,6 +17,8 @@ func prepareRun(opts *Options) {
 	// 未捕获 panic / fatal error 写盘：否则后台 goroutine 崩了只剩“exit status 2”。
 	enableCrashLog()
 	startCPUProfileIfNeeded()
+	startHeapProfileIfNeeded()
+	startStartupTrim()
 }
 
 // reportPanic 输出 Run 内部捕获到的 panic。

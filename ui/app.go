@@ -88,6 +88,9 @@ type App struct {
 
 	// redrawRequest 允许业务回调在任意线程请求重绘
 	redrawRequest atomic.Bool
+	// softRedraw 装饰动画（流星背景 / 桌宠）用的「软请求」：只表示内容有变化，
+	// 不解除空闲慢帧节流；用户交互仍走 redrawRequest 的硬请求。
+	softRedraw    atomic.Bool
 	// hoverProbe 仅指针位置变化（未确定是否需要重绘外观）时置位
 	hoverProbe bool
 
@@ -386,6 +389,9 @@ func newApp(opts Options, view func() *Node) (*App, error) {
 // fpsDebug：GUIS_FPS=1 时每秒输出真实帧率与重绘原因，用于定位常驻重绘源。
 var fpsDebug = os.Getenv("GUIS_FPS") != ""
 
+// decorFPS 纯装饰重绘（流星背景 / 桌宠等软请求）的最高帧率。
+const decorFPS = 12
+
 // dbgRedrawFrom 最近一次 RequestRedraw 的调用栈（诊断用）。
 var dbgRedrawFrom atomic.Value
 
@@ -505,6 +511,10 @@ func runLoop() error {
 			// 旧写法把它放在 `||` 链里，前面的 animDirty 为真时会被短路，
 			// 标志永远清不掉 → 闸门每帧都打开（节流形同虚设）。
 			reqRedraw := a.redrawRequest.Swap(false)
+			// 装饰动画只发软请求：空闲时整窗重绘能从 ~34fps 降到 8~12fps，
+			// GPU 与「每帧整树重建」的分配量同步下降；交互（点击/输入/悬停/滚动）
+			// 走的还是硬请求，保持实时响应。
+			softReq := a.softRedraw.Swap(false)
 			due := true
 			if a.slowOnlyFrame && !a.dirty && !needAnim && !a.hoverProbe && !reqRedraw {
 				gap := time.Second / 8
@@ -517,7 +527,18 @@ func runLoop() error {
 				dbgGate = fmt.Sprintf("dirty=%v anim=%v need=%v probe=%v req=%v", a.dirty, a.animDirty, needAnim, a.hoverProbe, reqRedraw)
 			}
 			setGateDiag(fmt.Sprintf("d=%v a=%v n=%v p=%v r=%v", a.dirty, a.animDirty, needAnim, a.hoverProbe, reqRedraw))
-			if due && (a.dirty || a.animDirty || reqRedraw || needAnim || a.hoverProbe) {
+			// 纯装饰帧（只有软请求、没有交互/动画）：独立限速到 ~12fps。
+			// slowOnlyFrame 依赖「有注册动画」，装饰性视频不会点亮它，所以这里单独判一次；
+			// 不这么做的话桌宠/流星会以视频原生帧率驱动整树重建（实测 30fps+，CPU/GPU 翻倍）。
+			if due && softReq && !a.dirty && !needAnim && !a.hoverProbe && !reqRedraw {
+				due = time.Since(a.lastPaint) >= time.Second/decorFPS
+			}
+			if !due && softReq {
+				// 软请求被节流掉：还回去留待下一轮，别让动画停住
+				a.softRedraw.Store(true)
+				softReq = false
+			}
+			if due && (a.dirty || a.animDirty || reqRedraw || needAnim || a.hoverProbe || softReq) {
 				forced := a.dirty || needAnim || a.hoverProbe
 				a.dirty = false
 				a.animDirty = false
@@ -2732,6 +2753,16 @@ func OnKeyGlobal(fn func(uint32)) {
 }
 
 // RequestRedraw 从任意 goroutine 请求重绘（业务回调修改状态后调用）。
+// RequestRedrawSoft 装饰动画专用：请求重绘，但允许被空闲慢帧节流（8~12fps）。
+//
+// 流星背景 / 桌宠这类「一直在动、但没人盯着」的内容用它；用户输入 / 悬停 / 
+// 动画组件仍用 RequestRedraw，走硬请求不受节流影响。
+func RequestRedrawSoft() {
+	for _, a := range snapshotApps() {
+		a.softRedraw.Store(true)
+	}
+}
+
 func RequestRedraw() {
 	for _, a := range snapshotApps() {
 		a.redrawRequest.Store(true)

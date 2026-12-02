@@ -505,6 +505,15 @@ internal/text        fontplat_{windows,linux,darwin,android,ios}.go
 | Android | NativeActivity + EGL/GLES3 + AInputQueue（cgo） | ✅ 已实现（MuMu 模拟器实测：渲染 / 点击 / 拖动滚动正常） |
 | iOS | UIKit + EAGL/GLES3（cgo） | ⚠️ 已实现、待 Xcode 验证 |
 
+> **成熟度说明**：Windows 是主力开发与压测平台（完整特性）；Web / Linux 可运行；
+> macOS 目前只做到「CGO_ENABLED=0 交叉编译通过、产出 Mach-O」，**未实机验证**；
+> Android 需 NDK + cgo，本地构建并在模拟器实测，CI 交叉编译矩阵里未包含；
+> iOS 为骨架。上生产前请在目标平台自行压测。
+>
+> 后端代码量差异（`internal/win32` 48 文件 / `x11` 9 / `cocoa` 3 / `android` 6）
+> 反映的是各平台绑定面大小：cocoa 全走 purego `objc_msgSend`，绑定代码天然更短，
+> 但成熟度仍以上表为准。
+
 ```powershell
 ./build-multi.ps1            # 一次产出 windows / linux(amd64,arm64) / darwin(amd64,arm64) / wasm
 ./build-android.ps1          # Android：dist/android/<abi>/libguis.so（自动探测 NDK）

@@ -9,8 +9,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"runtime/debug"
 	"runtime/pprof"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -140,6 +143,42 @@ func startCPUProfileIfNeeded() {
 	time.AfterFunc(8*time.Second, func() {
 		pprof.StopCPUProfile()
 		_ = f.Close()
+	})
+}
+
+// startHeapProfileIfNeeded GUIS_HEAPPROF=<文件路径> 时在 N 秒后落盘一份堆快照。
+//
+//	GUIS_HEAPPROF=heap.prof        →  运行 12 秒后落盘
+//	GUIS_HEAPPROF=heap.prof,5      →  运行 5 秒后落盘
+//	go tool pprof -top -inuse_space <exe> heap.prof
+//
+// 定位「常驻内存为什么这么高」用它：inuse_space 看谁在占用，alloc_space 看谁在反复分配。
+func startHeapProfileIfNeeded() {
+	raw := os.Getenv("GUIS_HEAPPROF")
+	// 未设置环境变量时不产生任何输出：这行曾无条件打印到 stderr，每次启动都是噪音
+	if raw == "" {
+		return
+	}
+	path, secs := raw, 12
+	if i := strings.LastIndexByte(raw, ','); i > 0 {
+		if n, err := strconv.Atoi(strings.TrimSpace(raw[i+1:])); err == nil && n > 0 {
+			path, secs = strings.TrimSpace(raw[:i]), n
+		}
+	}
+	if path == "" {
+		return
+	}
+	time.AfterFunc(time.Duration(secs)*time.Second, func() {
+		// 先跑一次 GC：heap profile 的 inuse_* 是「最近一次 GC 之后的存活对象」，
+		// 不 GC 的话会把待回收的垃圾也算进来，看不清真正的常驻占用。
+		runtime.GC()
+		f, err := os.Create(path)
+		if err != nil {
+			return
+		}
+		defer f.Close()
+		werr := pprof.Lookup("heap").WriteTo(f, 0)
+		fmt.Fprintf(os.Stderr, "[guis] heap prof 写入 path=%q err=%v\n", path, werr)
 	})
 }
 

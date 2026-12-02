@@ -208,8 +208,8 @@ type TermState struct {
 	// OnExit 从右键菜单选择「关闭」时触发（业务可清理 PTY）。
 	OnContextMenu func(x, y float32)
 
-	mu        sync.Mutex
-	sc        *termScreen
+	mu sync.Mutex
+	sc *termScreen
 	// outSeq 累计收到的输出字节数（业务据此判断 PTY 是否真的有输出）。
 	outSeq    atomic.Uint64
 	title     string
@@ -358,6 +358,37 @@ func (t *TermState) Title() string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	return t.title
+}
+
+// SetFontSize 设置终端字号（并发安全）。
+//
+// FontSize 是公开字段，渲染线程与后台 goroutine（首次 StartShell 走
+// ensureLocked 回填默认值）都会访问它；从 UI 回调里改字号时走这个方法，
+// 否则会构成数据竞争（go test -race 可直接复现）。
+func (t *TermState) SetFontSize(px float32) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.FontSize != px {
+		t.FontSize = px
+	}
+}
+
+// paintMetrics 在锁内取出绘制所需的字号 / 字体 / 列行 / AutoSize。
+//
+// 这些字段会被后台 goroutine 的首次初始化回填（见 ensureLocked），
+// 渲染线程直接读会与该回填构成数据竞争，因此统一走这里。
+func (t *TermState) paintMetrics() (size float32, family string, cols, rows int, autoSize bool) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	size = t.FontSize
+	if size <= 0 {
+		size = 13
+	}
+	family = t.FontFamily
+	if family == "" {
+		family = codeFontFamily()
+	}
+	return size, family, t.Cols, t.Rows, t.AutoSize
 }
 
 // SetScrollback 调整回看行数上限。
