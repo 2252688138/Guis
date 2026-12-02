@@ -178,7 +178,7 @@ func MoveToRecycleBin(path string) bool {
 		return false
 	}
 	// pFrom 必须以双 NUL 结尾
-	from := append(syscall.StringToUTF16(path), 0)
+	from := append(strToUTF16(path), 0)
 	op := SHFILEOPSTRUCTW{
 		WFunc:  FO_DELETE,
 		PFrom:  &from[0],
@@ -234,7 +234,7 @@ func SetClipboardFiles(paths []string) bool {
 		if p == "" {
 			continue
 		}
-		list = append(list, syscall.StringToUTF16(p)...)
+		list = append(list, strToUTF16(p)...)
 	}
 	if len(list) == 0 {
 		return false

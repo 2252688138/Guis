@@ -66,7 +66,7 @@ func SetEnvVar(name, value, scope string) error {
 		return err
 	}
 	// StringToUTF16 结尾已带 NUL；REG_SZ 的长度含结尾 NUL。
-	buf := syscall.StringToUTF16(value)
+	buf := strToUTF16(value)
 	if rc := RegSetValueExW(key, namep, 0, REG_SZ, (*byte)(unsafe.Pointer(&buf[0])), uint32(len(buf)*2)); rc != 0 {
 		return regErr(rc, scope)
 	}

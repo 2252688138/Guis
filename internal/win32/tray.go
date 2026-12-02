@@ -49,7 +49,7 @@ func NewTray(hwnd uintptr, id uint32, tooltip string, onClick func(), items []Tr
 	nid.UFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP
 	nid.UCallbackMessage = WM_TRAYICON
 	nid.HIcon = appIcon()
-	copy(nid.SzTip[:], syscall.StringToUTF16(tooltip))
+	copy(nid.SzTip[:], strToUTF16(tooltip))
 	if Shell_NotifyIconW(NIM_ADD, &nid) == 0 {
 		return nil, syscall.EINVAL
 	}
@@ -84,7 +84,7 @@ func (t *Tray) SetTooltip(s string) {
 	nid.Hwnd = t.Hwnd
 	nid.UID = t.ID
 	nid.UFlags = NIF_TIP | NIF_SHOWTIP
-	copy(nid.SzTip[:], syscall.StringToUTF16(s))
+	copy(nid.SzTip[:], strToUTF16(s))
 	Shell_NotifyIconW(NIM_MODIFY, &nid)
 }
 
@@ -102,9 +102,9 @@ func (t *Tray) Notify(title, msg string) {
 	nid.UID = t.ID
 	nid.UFlags = NIF_INFO
 	nid.DwInfoFlags = NIIF_INFO
-	copy(nid.SzInfo[:], syscall.StringToUTF16(msg))
+	copy(nid.SzInfo[:], strToUTF16(msg))
 	if title != "" {
-		copy(nid.SzInfoTitle[:], syscall.StringToUTF16(title))
+		copy(nid.SzInfoTitle[:], strToUTF16(title))
 	}
 	Shell_NotifyIconW(NIM_MODIFY, &nid)
 }

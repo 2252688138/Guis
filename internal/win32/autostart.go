@@ -54,7 +54,7 @@ func SetRunAtLogin(name, command string, on bool) error {
 	if err != nil {
 		return err
 	}
-	buf := syscall.StringToUTF16(command) // 结尾已带 NUL
+	buf := strToUTF16(command) // 结尾已带 NUL
 	if rc := RegSetValueExW(key, namep, 0, REG_SZ, (*byte)(unsafe.Pointer(&buf[0])), uint32(len(buf)*2)); rc != 0 {
 		return regErr(rc, EnvScopeUser)
 	}

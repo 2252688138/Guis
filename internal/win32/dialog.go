@@ -40,7 +40,7 @@ func FileDialogFilter(spec string) []uint16 {
 	}
 	var out []uint16
 	for _, part := range strings.Split(spec, "|") {
-		out = append(out, syscall.StringToUTF16(part)...)
+		out = append(out, strToUTF16(part)...)
 	}
 	out = append(out, 0) // 末尾双 0
 	return out
@@ -59,15 +59,15 @@ func openFileDialog(owner uintptr, title, filter, initialDir, defExt string, sav
 	ft := FileDialogFilter(filter)
 	var titleP, dirP, extP *uint16
 	if title != "" {
-		t := syscall.StringToUTF16(title)
+		t := strToUTF16(title)
 		titleP = u16p(t)
 	}
 	if initialDir != "" {
-		d := syscall.StringToUTF16(initialDir)
+		d := strToUTF16(initialDir)
 		dirP = u16p(d)
 	}
 	if defExt != "" {
-		e := syscall.StringToUTF16(defExt)
+		e := strToUTF16(defExt)
 		extP = u16p(e)
 	}
 
@@ -115,7 +115,7 @@ func OpenFiles(owner uintptr, title, filter string) ([]string, bool) {
 	ft := FileDialogFilter(filter)
 	var titleP *uint16
 	if title != "" {
-		t := syscall.StringToUTF16(title)
+		t := strToUTF16(title)
 		titleP = u16p(t)
 	}
 	ofn := OPENFILENAMEW{
@@ -183,7 +183,7 @@ func PickFolder(owner uintptr, title string) (string, bool) {
 	display := make([]uint16, 260)
 	var titleP *uint16
 	if title != "" {
-		t := syscall.StringToUTF16(title)
+		t := strToUTF16(title)
 		titleP = u16p(t)
 	}
 	bi := BROWSEINFOW{

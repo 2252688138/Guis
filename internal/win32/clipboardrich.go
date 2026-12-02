@@ -198,7 +198,7 @@ func globalSet(cf uint16, data []byte) error {
 
 // encodeUTF16 把字符串编码成带结尾 NUL 的 UTF-16LE 字节。
 func encodeUTF16(s string) []byte {
-	u := syscall.StringToUTF16(s)
+	u := strToUTF16(s)
 	buf := make([]byte, len(u)*2)
 	for i, c := range u {
 		buf[i*2] = byte(c)

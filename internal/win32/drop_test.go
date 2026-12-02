@@ -8,7 +8,6 @@
 package win32
 
 import (
-	"syscall"
 	"testing"
 	"unsafe"
 )
@@ -19,7 +18,7 @@ func makeHDROP(t *testing.T, paths ...string) uintptr {
 	t.Helper()
 	var list []uint16
 	for _, p := range paths {
-		list = append(list, syscall.StringToUTF16(p)...)
+		list = append(list, strToUTF16(p)...)
 	}
 	list = append(list, 0)
 	hdr := uintptr(unsafe.Sizeof(dropFiles{}))

@@ -96,7 +96,7 @@ func buildHDrop(paths []string) []byte {
 		if abs, err := filepath.Abs(p); err == nil {
 			p = abs
 		}
-		body = append(body, syscall.StringToUTF16(p)...)
+		body = append(body, strToUTF16(p)...)
 	}
 	if len(body) == 0 {
 		return nil
