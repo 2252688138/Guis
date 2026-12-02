@@ -271,13 +271,14 @@ func readAttrs(data []byte, layout *VertexLayout, stride, index int) (pos Vec3, 
 				continue
 			}
 			n := a.Format.Count()
-			v := Vec4{0, 0, 0, 0}
 			raw := [4]float32{}
+			if n > 4 {
+				n = 4 // 顶点属性最多 4 分量，避免 raw 越界（异常 Format 保护）
+			}
 			for i := 0; i < n; i++ {
 				raw[i] = f32At(data, off+i*4)
 			}
-			v = Vec4{raw[0], raw[1], raw[2], raw[3]}
-			attr[slot] = v
+			attr[slot] = Vec4{raw[0], raw[1], raw[2], raw[3]}
 		}
 	}
 	return

@@ -211,7 +211,7 @@ func makeBadgeIcon(n int) uintptr {
 		}
 	}
 	// 数字（1~2 位）
-	digits := []int{}
+	var digits []int
 	if n > 99 {
 		digits = []int{9, 9}
 	} else if n >= 10 {

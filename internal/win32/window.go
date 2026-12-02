@@ -331,10 +331,8 @@ func NewWindow(cfg Config) (*Window, error) {
 }
 
 func (w *Window) refreshMetrics() {
-	hdc := w.HDC
-	if hdc == 0 {
-		hdc = GetDC(w.Hwnd)
-	}
+	// 尺寸与 DPI 只依赖 GetClientRect / GetDpiForWindow，不需要 DC。
+	// 旧实现在这里 GetDC 却从不 ReleaseDC，每次尺寸或 DPI 变化都会漏一个 DC。
 	var r RECT
 	GetClientRect(w.Hwnd, &r)
 	w.w = r.Right - r.Left

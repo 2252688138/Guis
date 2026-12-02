@@ -358,23 +358,17 @@ func Pick(xs, sm, md, lg func() *Node) *Node {
 	case w < 1280:
 		fn = md
 	}
-	for fn == nil {
-		if lg != nil {
+	if fn == nil {
+		switch {
+		case lg != nil:
 			fn = lg
-			break
-		}
-		if md != nil {
+		case md != nil:
 			fn = md
-			break
-		}
-		if sm != nil {
+		case sm != nil:
 			fn = sm
-			break
-		}
-		if xs != nil {
+		default:
 			fn = xs
 		}
-		break
 	}
 	if fn == nil {
 		return nil

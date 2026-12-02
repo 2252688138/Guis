@@ -210,9 +210,6 @@ func statusError(resp *Response, attempts int) *Error {
 		e.Code = resp.Header.Get("X-Error-Code")
 	}
 	e.RetryAfter = parseRetryAfter(resp.Header)
-	if resp.Body != nil {
-		// 让调用方还能读一次错误体
-	}
 	return e
 }
 

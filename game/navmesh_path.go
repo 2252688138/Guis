@@ -40,9 +40,6 @@ func (m *NavMesh) FindPathOpts(start, goal Vec3, o NavPathOpts) ([]Vec3, bool) {
 	if o.Heuristic <= 0 {
 		o.Heuristic = 1
 	}
-	if !o.Smooth {
-		// 零值 NavPathOpts 的 Smooth=false 视为"不平滑"，但 FindPath 显式传 true
-	}
 	sPos, sIdx, ok := m.ClosestPoint(start)
 	if !ok {
 		return nil, false

@@ -158,7 +158,7 @@ func parseProbeJSON(path string, raw []byte) (*MediaInfo, error) {
 	if f, err := strconv.ParseFloat(doc.Format.Duration, 64); err == nil && f > 0 {
 		info.Duration = time.Duration(f * float64(time.Second))
 	}
-	if b, err := strconv.ParseInt(doc.Format.BitRate, 64, 64); err == nil {
+	if b, err := strconv.ParseInt(strings.TrimSpace(doc.Format.BitRate), 10, 64); err == nil {
 		info.Bitrate = b
 	}
 	for _, st := range doc.Streams {

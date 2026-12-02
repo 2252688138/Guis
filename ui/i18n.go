@@ -239,7 +239,13 @@ func SetLocale(locale string) {
 	}
 	i18nMu.Lock()
 	if i18nCur == code {
+		// 幂等：同一语言重复设置也要按当前 auto 策略校正一次方向，
+		// 否则「先 SetRTL 再 SetLocale(同一语言)」会停在错误方向上。
+		auto := i18nRTLAuto
 		i18nMu.Unlock()
+		if auto {
+			setRTLFlag(localeDirection(code) == DirRTL)
+		}
 		return
 	}
 	i18nCur = code
@@ -593,7 +599,10 @@ func humanizeKey(key string) string {
 //
 // 业务明确要做 RTL 界面时用；按语言自动切换请用 SetLocale（默认行为）。
 func SetRTL(on bool) {
+	// i18nRTLAuto 与 SetLocale / SetRTLAuto 共享，写入必须持锁（否则与切换语言并发时数据竞争）。
+	i18nMu.Lock()
 	i18nRTLAuto = false
+	i18nMu.Unlock()
 	setRTLFlag(on)
 	RequestRedraw()
 }

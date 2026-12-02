@@ -192,7 +192,7 @@ func TestI18nFallback(t *testing.T) {
 		t.Fatalf("缺失 key 应回退为可读文本，实际 %q", T("open_file"))
 	}
 	SetLocale("zh-CN")
-	SetRTL(false)
+	setRTLFlag(false) // 不用 SetRTL：它会把 i18nRTLAuto 永久置 false，污染后续测试（-count=2 重跑时 i18n RTL 测试会失败）
 }
 
 // TestEllipsisToggle 多行省略与展开。
