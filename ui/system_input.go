@@ -28,9 +28,9 @@ const (
 )
 
 var (
-	sendKeyNative   func(mods uint32, vk uint32) error
-	sendTextNative  func(s string) error
-	mouseMoveNative func(x, y int) error
+	sendKeyNative    func(mods uint32, vk uint32) error
+	sendTextNative   func(s string) error
+	mouseMoveNative  func(x, y int) error
 	mouseClickNative func(x, y int, button int) error
 	mouseWheelNative func(delta int) error
 )

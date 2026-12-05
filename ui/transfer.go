@@ -24,8 +24,8 @@ type TransferItem struct {
 // TransferOptions 穿梭框选项。
 type TransferOptions struct {
 	Key               string
-	TitleLeft         string // 默认「待选」
-	TitleRight        string // 默认「已选」
+	TitleLeft         string  // 默认「待选」
+	TitleRight        string  // 默认「已选」
 	Height            float32 // 面板高度，默认 260
 	PanelWidth        float32 // 单侧宽度，默认 200
 	Filterable        bool
@@ -248,7 +248,7 @@ func transferPanel(s *TransferState, items []TransferItem, right bool, opts *Tra
 					s.FilterL = v
 				}
 				RequestRedraw()
-			}).St(St().W(opts.PanelWidth - 20)),
+			}).St(St().W(opts.PanelWidth-20)),
 		).St(St().PadXY(10, 6)))
 		bodyH -= 34
 	}

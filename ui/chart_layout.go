@@ -28,9 +28,9 @@ type chartLayout struct {
 	yMin, yMax float64
 	yTicks     []float64
 
-	pieC  fpt     // 饼/环/雷达圆心
-	pieR  float32 // 半径
-	donut float32 // 环形内径比例
+	pieC    fpt       // 饼/环/雷达圆心
+	pieR    float32   // 半径
+	donut   float32   // 环形内径比例
 	volPlot geom.Rect // K 线量能副图区（ShowVolume 时有效）
 }
 
@@ -400,7 +400,6 @@ func (a *App) paintChart(n *Node, r geom.Rect) {
 	} else {
 		a.curChartKey = ""
 	}
-
 
 	// 5. 文字：刻度 / 标签 / 图例 / 标题
 	a.paintChartText(c, lg)

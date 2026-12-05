@@ -55,9 +55,9 @@ const (
 	dwmwaSystemBackdropType   = 38
 
 	// DWM_SYSTEMBACKDROP_TYPE
-	dwmBackdropMica   = 2
+	dwmBackdropMica    = 2
 	dwmBackdropAcrylic = 3
-	dwmBackdropTabbed = 4
+	dwmBackdropTabbed  = 4
 )
 
 // BackdropKindSet 材质类型（与 ui.BackdropKind 对应）。
@@ -291,9 +291,9 @@ func (w *Window) FlashTaskbar(count int, untilFocused bool) {
 	}
 	fi := flashwinfo{CbSize: uint32(unsafe.Sizeof(flashwinfo{})), Hwnd: w.Hwnd}
 	const (
-		flashwStop       = 0x0
-		flashwAll        = 0x3
-		flashwTimerNoFG  = 0xC
+		flashwStop      = 0x0
+		flashwAll       = 0x3
+		flashwTimerNoFG = 0xC
 	)
 	if count <= 0 && untilFocused {
 		fi.DwFlags = flashwAll | flashwTimerNoFG

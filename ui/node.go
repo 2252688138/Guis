@@ -43,6 +43,10 @@ const (
 	KViewport3D
 	// KCanvas 自绘画布（声明式形状在 CPU 上光栅成纹理）。
 	KCanvas
+	// KSurface 立即模式绘制面（每帧由业务代码绘制到像素缓冲，脏矩形增量上传）。
+	KSurface
+	// KChart3D 3D 图表（柱状 / 曲面 / 散点 / 折线，软件光栅 + 透视投影）。
+	KChart3D
 )
 
 // Node 声明式节点（每帧重建，交互状态按 Key 继承）。
@@ -63,10 +67,14 @@ type Node struct {
 	WebView *WebView
 	// Chart 图表数据与缓存（Kind == KChart 时生效）。
 	Chart *Chart
+	// Chart3D 3D 图表数据与缓存（Kind == KChart3D 时生效）。
+	Chart3D *Chart3D
 	// Viewport 3D 游戏视口状态（Kind == KViewport3D 时生效）。
 	Viewport *Viewport3DState
 	// Canvas 自绘画布状态（Kind == KCanvas 时生效）。
 	Canvas *CanvasState
+	// Surface 立即模式绘制面状态（Kind == KSurface 时生效）。
+	Surface *Surface
 	// Code 代码编辑器状态（Kind == KCodeEditor 时生效）。
 	Code *CodeEditorState
 	// IconName 图标名（Kind == KIcon 时生效，见 ui/iconfont.go 的内置图标表）。

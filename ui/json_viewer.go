@@ -17,12 +17,12 @@ import (
 
 // JSONOptions JSON 查看器选项。
 type JSONOptions struct {
-	Key       string // 状态键（展开状态按此键保存）
-	RootLabel string // 根节点名，默认「root」
-	MaxDepth  int    // 最大展开层级（<=0 不限制）
-	MaxString int    // 字符串截断长度，默认 48
-	DefaultOpen bool // 首帧展开全部
-	OnPick    func(path []string, preview string)
+	Key         string // 状态键（展开状态按此键保存）
+	RootLabel   string // 根节点名，默认「root」
+	MaxDepth    int    // 最大展开层级（<=0 不限制）
+	MaxString   int    // 字符串截断长度，默认 48
+	DefaultOpen bool   // 首帧展开全部
+	OnPick      func(path []string, preview string)
 }
 
 // JsonViewer 渲染任意 JSON 兼容值（map / slice / 基础类型）。

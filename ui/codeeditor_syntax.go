@@ -43,10 +43,10 @@ type codeLineInfo struct {
 	stamp uint64
 	text  string
 	spans []codeSpan
-	next  uint8   // 行尾的跟行状态
+	next  uint8     // 行尾的跟行状态
 	colX  []float32 // 行内累计列宽（rune 边界，懒计算）
-	width float32 // 行宽（逻辑像素，绘制时填入）
-	state uint8   // 行首的跨行状态
+	width float32   // 行宽（逻辑像素，绘制时填入）
+	state uint8     // 行首的跨行状态
 
 	// 软换行缓存：wrapW 是生成 wrap 时的文本区宽度，行内容变化时按 text 判定失效。
 	wrapW float32

@@ -94,7 +94,7 @@ func MusicPlayer(key string, s *MusicSource, opt MusicPlayerOptions) *Node {
 	cover := musicCover(key+"-cover", track, 104, s.Playing())
 
 	info := Column(
-		Text(T("ui.music.nowPlaying") + " · NOW PLAYING").St(St().Text(10, 700, musicGold)),
+		Text(T("ui.music.nowPlaying")+" · NOW PLAYING").St(St().Text(10, 700, musicGold)),
 		Text(track.Title).St(St().Text(19, 700, ColText).WrapOn()),
 		Row(
 			Text(musicSubtitle(track)).St(St().Text(12, 400, "rgba(226,232,240,0.60)").WrapOn()).Grow(1),

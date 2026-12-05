@@ -248,5 +248,6 @@ func chartsCase() *ui.Node {
 			}),
 		).St(ui.St().GapOf(12)).AlignTo(ui.AlignCenter),
 		ui.Column(chartsExtraRows()...).St(ui.St().GapOf(16)),
+		chart3DRows(),
 	).St(ui.St().Padding(26).GapOf(16))
 }

@@ -45,7 +45,7 @@ func buildTreeRow(opts TreeOptions, n TreeNode, depth int, open bool, sel string
 	case n.Key == sel:
 		row.St(St().BgC(paintWithAlpha(ColPrimary, 0.16)).
 			Stroke(1, paintWithAlpha(ColPrimary, 0.36)))
-		row.Add(Box().St(St().W(2).H(opts.RowH - 12).R(1).BgC(ColPrimary).
+		row.Add(Box().St(St().W(2).H(opts.RowH-12).R(1).BgC(ColPrimary).
 			AbsTL(0, 6)))
 	case IsHovered(key):
 		row.St(St().BgC(ColHover))

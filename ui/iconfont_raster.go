@@ -54,7 +54,7 @@ type iconPathParser struct {
 	subs []iconSubPath
 	cur  []iconPt
 	// 当前点 / 子路径起点
-	x, y float64
+	x, y   float64
 	sx, sy float64
 	// 上一段曲线（三次/二次）的末控制点，S/T 的反射点从这里来
 	cx, cy   float64

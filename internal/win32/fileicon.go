@@ -21,12 +21,12 @@ import (
 // 结果统一转成 *image.NRGBA（自顶向下、RGBA 顺序），可直接喂给 ui.Image。
 
 var (
-	procSHGetFileInfoW      = shell32L.NewProc("SHGetFileInfoW")
-	procSHGetImageList      = shell32L.NewProc("SHGetImageList")
-	procGetIconInfo         = user32L.NewProc("GetIconInfo")
-	procGetObjectW          = gdi32.NewProc("GetObjectW")
-	procGetDIBits           = gdi32.NewProc("GetDIBits")
-	procDestroyIconSys      = user32L.NewProc("DestroyIcon")
+	procSHGetFileInfoW = shell32L.NewProc("SHGetFileInfoW")
+	procSHGetImageList = shell32L.NewProc("SHGetImageList")
+	procGetIconInfo    = user32L.NewProc("GetIconInfo")
+	procGetObjectW     = gdi32.NewProc("GetObjectW")
+	procGetDIBits      = gdi32.NewProc("GetDIBits")
+	procDestroyIconSys = user32L.NewProc("DestroyIcon")
 )
 
 const (

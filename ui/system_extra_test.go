@@ -110,10 +110,10 @@ func TestWatchDirStopIsIdempotent(t *testing.T) {
 func TestHTMLToPlainText(t *testing.T) {
 	cases := map[string]string{
 		"<b>加粗</b>":          "加粗",
-		"a &amp; b":           "a & b",
-		"<p>x</p><p>y</p>":    "xy",
-		"plain":               "plain",
-		"<i>&lt;tag&gt;</i>":  "<tag>",
+		"a &amp; b":          "a & b",
+		"<p>x</p><p>y</p>":   "xy",
+		"plain":              "plain",
+		"<i>&lt;tag&gt;</i>": "<tag>",
 	}
 	for in, want := range cases {
 		if got := HTMLToPlainText(in); got != want {

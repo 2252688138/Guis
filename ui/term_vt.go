@@ -353,7 +353,7 @@ func (s *termScreen) escape(b byte) {
 		s.osc = s.osc[:0]
 	case 'P', '^', '_':
 		s.state = termStDCS
-	case '(' , ')', '*', '+', '-', '.', '/', '#', '%':
+	case '(', ')', '*', '+', '-', '.', '/', '#', '%':
 		s.state = termStEscapeInter
 	case '7':
 		s.saveCursor()

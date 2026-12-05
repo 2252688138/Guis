@@ -162,6 +162,8 @@ func kindName(k Kind) string {
 		return "arrow"
 	case KChart:
 		return "chart"
+	case KChart3D:
+		return "chart3d"
 	case KRichText:
 		return "richtext"
 	case KIcon:
@@ -172,6 +174,8 @@ func kindName(k Kind) string {
 		return "viewport"
 	case KCanvas:
 		return "canvas"
+	case KSurface:
+		return "surface"
 	}
 	return "box"
 }

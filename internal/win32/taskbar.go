@@ -25,7 +25,7 @@ import (
 var (
 	ole32L = syscall.NewLazyDLL("ole32.dll")
 
-	procCoCreateInstance = ole32L.NewProc("CoCreateInstance")
+	procCoCreateInstance   = ole32L.NewProc("CoCreateInstance")
 	procCreateIconIndirect = user32L.NewProc("CreateIconIndirect")
 	procDestroyIcon        = user32L.NewProc("DestroyIcon")
 )
@@ -38,10 +38,10 @@ var (
 
 // ITaskbarList3 的虚表槽位（IUnknown 占 0~2）。
 const (
-	tblHrInit               = 3
-	tblSetProgressValue     = 9
-	tblSetProgressState     = 10
-	tblSetOverlayIcon       = 18
+	tblHrInit           = 3
+	tblSetProgressValue = 9
+	tblSetProgressState = 10
+	tblSetOverlayIcon   = 18
 )
 
 // 任务栏进度状态（TBPF_*）。
@@ -59,8 +59,8 @@ const (
 )
 
 var (
-	taskbarMu   sync.Mutex
-	taskbarObj  uintptr
+	taskbarMu    sync.Mutex
+	taskbarObj   uintptr
 	taskbarTried bool
 )
 

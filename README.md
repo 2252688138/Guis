@@ -351,6 +351,7 @@ ui.Button("组件库", func() {
 | 媒体播放 | 页签：视频播放（本地 / 直链 / 全屏）、音频播放（频谱 / 播放列表） | `VideoPlayer` `MusicPlayer` `MediaSource` |
 | 布局与仪表盘 | 8 种布局能力逐项演示（可拖动窗口看响应式）+ 统计卡 / 活动列表 | `Grid` `Wrap` `Masonry` `Stack` `EqualRow` `JustifyTo` `Pick` `Statistic` |
 | 图表 | 折线 / 面积 / 柱状 / 饼 / 环形 / 雷达 / 散点（数据不变时 1 个 draw call） | `Chart` `ChartView` 命中与悬浮高亮 |
+| 3D 图表 | 立体柱状 / 曲面 / 散点 / 折线（透视投影 + 画家算法 + 光照，拖动旋转 / 滚轮缩放 / 点击拾取） | `Chart3D` `Chart3DView` `Bar3DChart` `Surface3DChart` |
 | 文本与富文本 | Markdown 渲染（代码高亮 / 表格 / 公式 / Mermaid）+ 富文本显示与编辑器 | `Markdown` `RichText` `RichEditor` |
 | 系统操作 | 页签：系统能力（图片 / 拖入 / 毛玻璃 / IME / 动画）、WebView 浏览器 | `FileRow` `DropZone` `WebView` `Print` |
 | 办公文档 | 页签：**Excel**（表格渲染 / 排序 / 追加行 / 合计）、**Word**（标题 / 段落 / 列表 / 表格）、**PDF**（生成 / 解析 / 缩放 / 打印预览） | `office.Open` `SheetTable` `WordView` `PDFView` `ExportPDF` |

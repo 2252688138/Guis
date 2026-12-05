@@ -67,7 +67,6 @@ func newWebView2Backend(a *App, opts WebViewOptions) (webViewBackend, error) {
 	}, nil
 }
 
-
 func (b *webViewWindows) Ready() bool { return b != nil && b.core != nil && b.core.Ready() }
 func (b *webViewWindows) Err() error {
 	if b == nil || b.core == nil {

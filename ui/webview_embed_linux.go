@@ -355,7 +355,6 @@ func (b *embedWebView) exec(js string) {
 	go func() { _, _ = b.page.Evaluate(js) }()
 }
 
-
 // Place 把浏览器子窗口摆到节点矩形上（逻辑像素 → 物理像素）。
 func (b *embedWebView) Place(r geom.Rect, scale float32) {
 	if b == nil {

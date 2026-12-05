@@ -56,18 +56,18 @@ type fileNotifyInformation struct {
 }
 
 const (
-	fileListDirectory           = 0x00000001
-	fileShareReadWriteDelete    = 0x00000007
-	openExisting                = 3
-	fileFlagBackupSemantics     = 0x02000000
-	fileNotifyChangeFileName    = 0x00000001
-	fileNotifyChangeDirName     = 0x00000002
-	fileNotifyChangeAttributes  = 0x00000004
-	fileNotifyChangeSize        = 0x00000008
-	fileNotifyChangeLastWrite   = 0x00000010
-	fileNotifyChangeCreation    = 0x00000040
-	invalidHandleValue          = ^uintptr(0)
-	watchBufSize                = 32 * 1024
+	fileListDirectory          = 0x00000001
+	fileShareReadWriteDelete   = 0x00000007
+	openExisting               = 3
+	fileFlagBackupSemantics    = 0x02000000
+	fileNotifyChangeFileName   = 0x00000001
+	fileNotifyChangeDirName    = 0x00000002
+	fileNotifyChangeAttributes = 0x00000004
+	fileNotifyChangeSize       = 0x00000008
+	fileNotifyChangeLastWrite  = 0x00000010
+	fileNotifyChangeCreation   = 0x00000040
+	invalidHandleValue         = ^uintptr(0)
+	watchBufSize               = 32 * 1024
 )
 
 // mapNotifyAction 把 FILE_ACTION_* 映射成我们的类别。

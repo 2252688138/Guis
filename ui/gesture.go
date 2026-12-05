@@ -286,5 +286,3 @@ func gestureTick() {
 		fn(fx, fy)
 	}
 }
-
-

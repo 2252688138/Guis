@@ -14,8 +14,8 @@ import (
 // 系统标准目录。
 //
 // 业务代码里以前只能自己拼 os.UserConfigDir() + "Desktop"，各平台路径规则不同
-//（Windows 走已知文件夹 API、Linux 走 XDG、macOS 走 ~/Library），拼错就是
-//「下载目录不存在」。这里统一成一个入口，找不到时返回空串（绝不 panic）。
+// （Windows 走已知文件夹 API、Linux 走 XDG、macOS 走 ~/Library），拼错就是
+// 「下载目录不存在」。这里统一成一个入口，找不到时返回空串（绝不 panic）。
 //
 //	ui.KnownFolder(ui.DirDownloads)   // "C:\\Users\\me\\Downloads"
 //	ui.EnsureFolder(ui.DirCache)      // 不存在就创建

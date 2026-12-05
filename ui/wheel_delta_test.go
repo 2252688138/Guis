@@ -42,12 +42,12 @@ func TestWheelClicksFrom(t *testing.T) {
 func TestTouchDragClicks(t *testing.T) {
 	cases := []struct{ acc, want float32 }{
 		{0, 0},
-		{2, 0},       // 阈值内：点击抖动
-		{-2, 0},      // 阈值内
-		{96, 1},      // 下滑 96px = 1 格
-		{-96, -1},    // 上滑 96px = -1 格（内容向下滚）
-		{-192, -2},   // 上滑 192px = 2 格
-		{-48, -0.5},  // 半格也要发（跟手感）
+		{2, 0},      // 阈值内：点击抖动
+		{-2, 0},     // 阈值内
+		{96, 1},     // 下滑 96px = 1 格
+		{-96, -1},   // 上滑 96px = -1 格（内容向下滚）
+		{-192, -2},  // 上滑 192px = 2 格
+		{-48, -0.5}, // 半格也要发（跟手感）
 	}
 	for _, c := range cases {
 		if got := touchDragClicks(c.acc); got != c.want {

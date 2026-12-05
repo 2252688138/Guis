@@ -184,7 +184,9 @@ func (p *platformWin) AcceptDrops() bool      { return p.accepts }
 func (p *platformWin) SetImePosition(x, y int32) { p.w.SetImePosition(x, y) }
 
 // RegisterHotKey 全局热键需要 CGEventTap，一期返回 0（不支持）。
-func (p *platformWin) RegisterHotKey(mods, vk uint32, fn func()) int32 { return registerDarwinHotkey(mods, vk, fn) }
+func (p *platformWin) RegisterHotKey(mods, vk uint32, fn func()) int32 {
+	return registerDarwinHotkey(mods, vk, fn)
+}
 
 func (p *platformWin) UnregisterHotkey(id int32) {}
 

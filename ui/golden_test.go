@@ -67,7 +67,7 @@ func TestGolden(t *testing.T) {
 }
 
 // renderGoldenSafe 渲染一个用例，并把「环境不可用」的 panic 转成普通错误
-//（测试进程里 GL 初始化失败会直接 panic，不能让它把整个包打挂）。
+// （测试进程里 GL 初始化失败会直接 panic，不能让它把整个包打挂）。
 func renderGoldenSafe(path string, c GoldenCase) (err error) {
 	defer func() {
 		if r := recover(); r != nil {

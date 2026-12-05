@@ -45,18 +45,18 @@ const (
 )
 
 const (
-	sOK                  = 0
-	eNotImpl             = 0x80004001
-	eNoInterface         = 0x80004002
-	dragdropSDrop        = 0x00040100
-	dragdropSCancel      = 0x00040101
-	dragdropSUseDefault  = 0x00040102
-	tymedHGlobal         = 1
-	cfHDROPFormat        = 15
-	dropeffectCopy       = 0x0001
-	dropeffectMove       = 0x0002
-	dropeffectLink       = 0x0004
-	gmemFixed            = 0x0000
+	sOK                 = 0
+	eNotImpl            = 0x80004001
+	eNoInterface        = 0x80004002
+	dragdropSDrop       = 0x00040100
+	dragdropSCancel     = 0x00040101
+	dragdropSUseDefault = 0x00040102
+	tymedHGlobal        = 1
+	cfHDROPFormat       = 15
+	dropeffectCopy      = 0x0001
+	dropeffectMove      = 0x0002
+	dropeffectLink      = 0x0004
+	gmemFixed           = 0x0000
 )
 
 // formatEtc FORMATETC 结构（amd64 下：cfFormat@0, dwAspect@4, lindex@8, tymed@12, ptd@16，共 24 字节）。

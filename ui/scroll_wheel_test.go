@@ -9,6 +9,7 @@ import (
 	"math"
 	"testing"
 )
+
 // TestWheelInstantDrag 触摸拖动（instant）必须立即到位、不留缓动目标。
 //
 // 手机滑动「黏手」的根因就是拖动也走缓动：每帧只追 30% 剩余距离，
@@ -32,6 +33,7 @@ func TestWheelInstantDrag(t *testing.T) {
 		t.Fatalf("拖动后不应留下缓动目标: %+v", a.scrollTargets)
 	}
 }
+
 // TestWheelFirstScroll 滚轮首次滚动：偏移表 scrolls 是懒建的，首次滚轮时还没有
 // 该 key 的条目。若 stepScrollAnim 把「条目不存在」当成无效目标丢弃，滚轮就完全
 // 不响应，直到拖动一次滚动条（会直接写 scrolls）后才恢复正常。

@@ -41,10 +41,10 @@ import (
 // slider / progress。
 // 样式字段与 ui.St() 的方法一一对应，未填（0 / 空串）即不设置。
 type Node struct {
-	Type     string `json:"type"`
-	Key      string `json:"key,omitempty"`
-	Text     string `json:"text,omitempty"`    // 文本内容 / 按钮文案 / 图片路径
-	Icon     string `json:"icon,omitempty"`    // type=icon 时的图标名
+	Type        string  `json:"type"`
+	Key         string  `json:"key,omitempty"`
+	Text        string  `json:"text,omitempty"`        // 文本内容 / 按钮文案 / 图片路径
+	Icon        string  `json:"icon,omitempty"`        // type=icon 时的图标名
 	OnClick     string  `json:"onClick,omitempty"`     // 点击事件名，由 Actions 解析
 	OnChange    string  `json:"onChange,omitempty"`    // 值变化事件名（checkbox/switch → bool，input → string，slider → number）
 	OnSubmit    string  `json:"onSubmit,omitempty"`    // 输入框回车事件名（参数 string）
@@ -131,14 +131,14 @@ type Node struct {
 	ReadOnly bool        `json:"readonly,omitempty"` // codeeditor 只读
 
 	// ---- 第三阶段：动画 / 终端 / 媒体 / 浏览器 / 菜单栏 ----
-	Anim      []AnimDef   `json:"anim,omitempty"`      // 节点动画（可多条叠加）
-	Lines     []string    `json:"lines,omitempty"`     // term 行内容
-	Menus     []MenuDefDef `json:"menus,omitempty"`    // menubar 菜单定义
-	HTML      string      `json:"html,omitempty"`      // webview 直接加载 HTML
-	Zoom      float64     `json:"zoom,omitempty"`      // webview 缩放
-	UserAgent string      `json:"userAgent,omitempty"` // webview 自定义 UA
-	UserDataDir string    `json:"userDataDir,omitempty"` // webview 用户数据目录
-	Shapes    []CanvasShapeDef `json:"shapes,omitempty"` // canvas 绘制指令
+	Anim        []AnimDef        `json:"anim,omitempty"`        // 节点动画（可多条叠加）
+	Lines       []string         `json:"lines,omitempty"`       // term 行内容
+	Menus       []MenuDefDef     `json:"menus,omitempty"`       // menubar 菜单定义
+	HTML        string           `json:"html,omitempty"`        // webview 直接加载 HTML
+	Zoom        float64          `json:"zoom,omitempty"`        // webview 缩放
+	UserAgent   string           `json:"userAgent,omitempty"`   // webview 自定义 UA
+	UserDataDir string           `json:"userDataDir,omitempty"` // webview 用户数据目录
+	Shapes      []CanvasShapeDef `json:"shapes,omitempty"`      // canvas 绘制指令
 }
 
 // Actions 事件名 → 回调。未注册的事件名不会绑定（不报错，便于先搭界面后接逻辑）。

@@ -147,7 +147,6 @@ func TreeSetSelected(key, nodeKey string) {
 	RequestRedraw()
 }
 
-
 // ---- 双击判定 ----
 
 // treeDoubleClickMs 双击判定窗口（毫秒）。取 600 略宽于系统默认 500ms 双击

@@ -309,6 +309,7 @@ func TestVideoVolPanelPos(t *testing.T) {
 		t.Fatalf("popup bottom = %.1f, want %.1f", y+112, icon.Y-root.Y-6)
 	}
 }
+
 // TestVideoPlayerFullscreen 全屏时播放器挂到窗口根层（portal），铺满整窗：
 // 即使嵌在固定高度、Clipped 的面板里，也不会只铺满那一小块面板。
 func TestVideoPlayerFullscreen(t *testing.T) {

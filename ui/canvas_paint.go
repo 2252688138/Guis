@@ -8,8 +8,8 @@ package ui
 // Canvas 绘制：形状变化才重新光栅，然后上传纹理并走 DrawImage 合成。
 
 import (
-	"github.com/2252688138/Guis/internal/gpu"
 	"github.com/2252688138/Guis/internal/geom"
+	"github.com/2252688138/Guis/internal/gpu"
 )
 
 // paintCanvas 绘制 Canvas 节点。
@@ -26,7 +26,7 @@ func (a *App) paintCanvas(n *Node, r geom.Rect) {
 	}
 	if st.pix == nil {
 		return
-	}	// 没有活动渲染器（离屏 / 测试）时只做光栅，不上传。
+	} // 没有活动渲染器（离屏 / 测试）时只做光栅，不上传。
 	if a.r == nil {
 		return
 	}

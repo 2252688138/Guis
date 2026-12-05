@@ -21,8 +21,8 @@ package ui
 import (
 	"bytes"
 	"encoding/base64"
-	"fmt"
 	"encoding/json"
+	"fmt"
 	"image"
 	"image/draw"
 	"image/jpeg"
@@ -60,12 +60,12 @@ type cdpWebView struct {
 	loading  atomic.Bool
 	metaBusy atomic.Bool
 
-	stMu  sync.Mutex
-	url   string
-	title string
-	err   error
-	canBack  bool
-	canFwd   bool
+	stMu    sync.Mutex
+	url     string
+	title   string
+	err     error
+	canBack bool
+	canFwd  bool
 
 	// 视图参数（UI 线程写，后台读）
 	vpMu  sync.Mutex
@@ -91,9 +91,9 @@ type cdpWebView struct {
 	uiMu    sync.Mutex
 	uiQueue []func()
 
-	tex   *gpu.Texture
-	texW  int
-	texH  int
+	tex    *gpu.Texture
+	texW   int
+	texH   int
 	texGen uint64
 
 	rect geom.Rect
@@ -732,5 +732,3 @@ func cdpShortErr(s string) string {
 	}
 	return s
 }
-
-

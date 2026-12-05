@@ -28,12 +28,12 @@ import (
 
 // XEmbed / 托盘协议常量（freedesktop 规范）。
 const (
-	xembedInfoAtom       = "_XEMBED_INFO"
-	systemTrayOpcodeAtom = "_NET_SYSTEM_TRAY_OPCODE"
-	xembedVersion        = 0
-	xembedMapped         = 1
+	xembedInfoAtom        = "_XEMBED_INFO"
+	systemTrayOpcodeAtom  = "_NET_SYSTEM_TRAY_OPCODE"
+	xembedVersion         = 0
+	xembedMapped          = 1
 	systemTrayRequestDock = 0
-	trayIconSize         = 22
+	trayIconSize          = 22
 )
 
 var (

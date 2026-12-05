@@ -7,8 +7,8 @@ package ui
 
 import (
 	"fmt"
-	"os"
 	"math"
+	"os"
 	"runtime"
 	"runtime/debug"
 	"strconv"

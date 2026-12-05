@@ -22,8 +22,8 @@ import (
 // macOS 走 osascript。找不到可用的混音器命令时返回「不支持」错误。
 
 var (
-	volumeGetNative func() (float32, bool)
-	volumeSetNative func(v float32) error
+	volumeGetNative  func() (float32, bool)
+	volumeSetNative  func(v float32) error
 	muteToggleNative func() (bool, error)
 )
 

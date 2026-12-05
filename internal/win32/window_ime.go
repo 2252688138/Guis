@@ -240,3 +240,37 @@ func (w *Window) SetFullscreen(on bool) {
 
 // IsFullscreen 当前是否处于全屏。
 func (w *Window) IsFullscreen() bool { return w != nil && w.fullscreen }
+
+// SetIMECompRect 设置输入法锚点（逻辑像素，客户区坐标，输入框矩形）。
+//
+// 不开这个函数时，输入法候选框会停在窗口左上角，看起来像“输入法坏了”；
+// 自绘输入控件每帧把光标矩形上报，这里立即写给输入法。
+func (w *Window) SetIMECompRect(x, y, wPx, hPx int) {
+	if w.imeSet && w.imeX == x && w.imeY == y && w.imeW == wPx && w.imeH == hPx {
+		return
+	}
+	w.imeX, w.imeY, w.imeW, w.imeH = x, y, wPx, hPx
+	w.imeSet = true
+	w.applyIMECompRect()
+}
+
+// applyIMECompRect 把锦点写给输入法（物理像素）。
+func (w *Window) applyIMECompRect() {
+	if !w.imeSet || w.Hwnd == 0 {
+		return
+	}
+	himc := ImmGetContext(w.Hwnd)
+	if himc == 0 {
+		return
+	}
+	defer ImmReleaseContext(w.Hwnd, himc)
+	sc := w.scale
+	if sc <= 0 {
+		sc = 1
+	}
+	var cf COMPOSITIONFORM
+	cf.DwStyle = CFS_POINT
+	cf.PtCurrentPos.X = int32(float32(w.imeX) * sc)
+	cf.PtCurrentPos.Y = int32(float32(w.imeY+w.imeH) * sc)
+	ImmSetCompositionWindow(himc, &cf)
+}

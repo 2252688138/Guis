@@ -68,7 +68,7 @@ func LocaleSwitcher(key string) *Node {
 		label := labels[i]
 		chips = append(chips, Chip(label, c == cur, func() {
 			UseLocale(c)
-		}).K(key + "-" + c))
+		}).K(key+"-"+c))
 	}
 	return Wrap(chips...).St(St().GapOf(8)).AlignTo(AlignStart).K(key)
 }

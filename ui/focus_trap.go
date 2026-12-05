@@ -249,7 +249,7 @@ func rovingHandleKey(key uint32) bool {
 	if a == nil || a.root == nil || a.focusKey == "" {
 		return false
 	}
-		if TextEditBound(a.focusKey) {
+	if TextEditBound(a.focusKey) {
 		return false
 	}
 	group := findRoveGroup(a.root, a.focusKey)

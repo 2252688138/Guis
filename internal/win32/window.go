@@ -109,6 +109,10 @@ type Window struct {
 	compCaret int
 	imeIME    bool
 
+	// IME 锦点：输入框矩形（逻辑像素），候选框跟随它定位
+	imeX, imeY, imeW, imeH int
+	imeSet                 bool
+
 	// 全屏状态（进入前保存样式与窗口矩形）
 	fullscreen bool
 	savedStyle uintptr
@@ -744,6 +748,8 @@ func wndProc(hwnd, msg, wp, lp uintptr) uintptr {
 		if w.onEvent != nil {
 			w.onEvent(Event{Type: EvChar, Char: rune(wp)})
 		}
+		// 候选框 / 组字框跟随当前输入框位置
+		w.applyIMECompRect()
 		return 0
 
 	case WM_IME_STARTCOMPOSITION:

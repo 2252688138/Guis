@@ -17,9 +17,9 @@ import (
 
 // 需要跨帧复用的组件状态（下拉框 / 代码编辑器），按节点 key 缓存。
 var (
-	extraSelects  = map[string]*ui.SelectState{}
-	extraCodeSt   = map[string]*ui.CodeEditorState{}
-	extraCodeSrc  = map[string]string{}
+	extraSelects = map[string]*ui.SelectState{}
+	extraCodeSt  = map[string]*ui.CodeEditorState{}
+	extraCodeSrc = map[string]string{}
 )
 
 // ResetExtraStates 清掉扩展组件的缓存状态（脚本热重载 / 宿主重建界面时调用）。

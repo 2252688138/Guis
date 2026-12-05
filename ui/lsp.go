@@ -63,17 +63,17 @@ type LSPClient struct {
 	// OnError 连接层错误（进程退出 / 读取失败），区别于服务端的普通日志。
 	OnError func(string)
 
-	mu      sync.Mutex
-	stdin   io.WriteCloser
-	nextID  int
-	pending map[int]chan lspMessage
-	opened  map[string]int
-	diags   map[string][]CodeDiagnostic
+	mu       sync.Mutex
+	stdin    io.WriteCloser
+	nextID   int
+	pending  map[int]chan lspMessage
+	opened   map[string]int
+	diags    map[string][]CodeDiagnostic
 	started  bool
 	stopped  bool
 	stopping bool
 	stopFn   func() error
-	capabs  map[string]any
+	capabs   map[string]any
 }
 
 type lspMessage struct {
@@ -186,10 +186,10 @@ func (c *LSPClient) Start() error {
 					},
 					"contextSupport": true,
 				},
-				"hover": map[string]any{"contentFormat": []string{"plaintext", "markdown"}},
-				"definition":    map[string]any{"linkSupport": true},
-				"formatting":    map[string]any{},
-				"rename":        map[string]any{"prepareSupport": false},
+				"hover":      map[string]any{"contentFormat": []string{"plaintext", "markdown"}},
+				"definition": map[string]any{"linkSupport": true},
+				"formatting": map[string]any{},
+				"rename":     map[string]any{"prepareSupport": false},
 				"publishDiagnostics": map[string]any{
 					"relatedInformation": true,
 				},

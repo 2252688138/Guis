@@ -137,7 +137,7 @@ func TestRovingSkipsTextEdit(t *testing.T) {
 	RegisterTextEdit("rove-in", func(TextEditAction) bool { return false })
 	defer delete(textEditHandlers, "rove-in")
 
-		a.focusKey = "rove-in"
+	a.focusKey = "rove-in"
 	if rovingHandleKey(VK_RIGHT) {
 		t.Fatal("输入框内的方向键不应被 roving 组消费")
 	}

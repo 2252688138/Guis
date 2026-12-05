@@ -163,6 +163,7 @@ func wrapCacheHits() uint64 { return wrapCacheHit.Load() }
 
 // wrapCacheMisses 折行缓存未命中次数（进程级累计）。
 func wrapCacheMisses() uint64 { return wrapCacheMiss.Load() }
+
 // 返回的切片为缓存共享数据，调用方只读，禁止 append / 修改元素。
 //
 // 超出预算时按 map 的随机迭代顺序淘汰一批（约 1/8），不做整体清空：

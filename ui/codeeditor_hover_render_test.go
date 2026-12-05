@@ -88,6 +88,7 @@ func TestHoverDashes(t *testing.T) {
 		t.Fatalf("零宽度不应产生线段：%+v", segs)
 	}
 }
+
 // TestHoverPanelHeight 虚线行更矮，面板高度按类型累加。
 func TestHoverPanelHeight(t *testing.T) {
 	e := NewCodeEditorState("hh", "x")

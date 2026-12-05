@@ -90,7 +90,7 @@ type App struct {
 	redrawRequest atomic.Bool
 	// softRedraw 装饰动画（流星背景 / 桌宠）用的「软请求」：只表示内容有变化，
 	// 不解除空闲慢帧节流；用户交互仍走 redrawRequest 的硬请求。
-	softRedraw    atomic.Bool
+	softRedraw atomic.Bool
 	// hoverProbe 仅指针位置变化（未确定是否需要重绘外观）时置位
 	hoverProbe bool
 
@@ -114,8 +114,10 @@ type App struct {
 
 	bg gpu.Paint
 
-	onKey  func(uint32)
-	onChar func(rune)
+	onKey       func(uint32)
+	onChar      func(rune)
+	onTextInput func(string)
+	onComp      func(text string, caret int)
 
 	frameCount int
 
@@ -889,15 +891,47 @@ func (a *App) handleEvent(ev Event) {
 			a.onChar(ev.Char)
 			a.dirty = true
 		}
+	case EvTextInput:
+		// 多字符文本（软键盘 / 输入法整串上屏）：优先交给全局回调，
+		// 否则逐字符分发给焦点节点与全局字符回调。
+		a.imeText, a.imeCaret = "", 0
+		if ev.Text == "" {
+			return
+		}
+		if a.onTextInput != nil {
+			a.onTextInput(ev.Text)
+			a.dirty = true
+			return
+		}
+		for _, r := range ev.Text {
+			if !isTextRune(r) {
+				continue
+			}
+			if n := a.focusedNode(); n != nil && n.OnChar != nil {
+				n.OnChar(r)
+				a.dirty = true
+			}
+			if a.onChar != nil {
+				a.onChar(r)
+				a.dirty = true
+			}
+		}
 	case EvCompositionStart:
 		a.imeText, a.imeCaret = "", 0
 		a.dirty = true
 	case EvComposition:
 		a.imeText, a.imeCaret = ev.Text, ev.Caret
+		if a.onComp != nil {
+			a.onComp(ev.Text, ev.Caret)
+			a.dirty = true
+		}
 		a.dirty = true
 	case EvCompositionEnd:
 		a.imeText, a.imeCaret = "", 0
 		a.dirty = true
+		if a.onComp != nil {
+			a.onComp("", 0)
+		}
 	case EvDropFiles:
 		// 文件拖入：节点树每帧重建，回调必须等到 frame() 里指针有效时再分发
 		if len(ev.Paths) == 0 {
@@ -1452,6 +1486,8 @@ func (a *App) paint(n *Node, sy float32) {
 		a.paintIcon(n, r, st)
 	case KChart:
 		a.paintChart(n, r)
+	case KChart3D:
+		a.paintChart3D(n, r)
 	case KRichText:
 		a.paintRichText(n, r, st)
 	case KCodeEditor:
@@ -1462,6 +1498,8 @@ func (a *App) paint(n *Node, sy float32) {
 		a.paintViewport3D(n, r, st)
 	case KCanvas:
 		a.paintCanvas(n, r)
+	case KSurface:
+		a.paintSurface(n, r)
 	}
 
 	childSy := sy
@@ -1991,7 +2029,7 @@ func inputPassthrough(n *Node) bool {
 		return false
 	}
 	switch n.Kind {
-	case KScroll, KImage, KVideo, KWebView, KChart, KRichText, KArrow, KTerm, KViewport3D, KCanvas:
+	case KScroll, KImage, KVideo, KWebView, KChart, KChart3D, KRichText, KArrow, KTerm, KViewport3D, KCanvas, KSurface:
 		return false
 	}
 	if n.Style.Bg.A > 0 || n.Style.BgTo.A > 0 || n.Style.Border > 0 || n.Style.BackdropBlur > 0 {
@@ -2027,6 +2065,12 @@ func (a *App) handleWheelAt(x, y, dy float32, instant bool) {
 	// 交互图表（ui.Chart 的 Interactive）吃滚轮：以窗口中心为锚点缩放可视区间
 	if cn := chartInteractiveNode(a, x, y); cn != nil {
 		chartZoomStep(cn, dy, 1)
+		a.dirty = true
+		return
+	}
+	// 交互 3D 图表同样吃滚轮：向上滚拉近、向下滚拉远
+	if n3 := chartInteractive3DNode(a, x, y); n3 != nil {
+		n3.OnScroll(-dy * wheelStepSize)
 		a.dirty = true
 		return
 	}
@@ -2712,6 +2756,30 @@ func WindowCount() int {
 // SetOnKey 设置全局按键回调（任意节点聚焦时都会收到，用于 ESC 等全局快捷键）。
 func (a *App) SetOnKey(fn func(uint32)) { a.onKey = fn }
 
+// SetOnChar 注册全局字符回调（自绘 Surface / 自绘控件的文本输入入口）。
+//
+// EvChar 默认只派发给「当前焦点节点」，而 ui.Surface 这类自绘画布不参与节点焦点，
+// 字符会直接丢掉。自绘应用用这个回调接收键盘与输入法上屏的字符。
+func (a *App) SetOnChar(fn func(rune)) { a.onChar = fn }
+
+// SetOnTextInput 注册全局多字符文本回调（输入法整串上屏 / 软键盘一次上屏）。
+func (a *App) SetOnTextInput(fn func(string)) { a.onTextInput = fn }
+
+// SetOnComposition 注册输入法组字回调（组字中 / 取消时 text 为空）。
+//
+// 自绘输入控件用它在光标处画“带下划线的预览串”，上屏后由 SetOnChar /
+// SetOnTextInput 送入正文。
+func (a *App) SetOnComposition(fn func(text string, caret int)) { a.onComp = fn }
+
+// SetTextInputRect 上报当前焦点输入框矩形（逻辑像素）。
+//
+// 框架转给平台层去定位输入法候选框 / 组字框，否则候选框永远停在窗口左上角。
+func (a *App) SetTextInputRect(x, y, w, h float32) {
+	if s, ok := a.win.(interface{ SetIMECompRect(x, y, w, h int) }); ok {
+		s.SetIMECompRect(int(x), int(y), int(w), int(h))
+	}
+}
+
 // SetOnDropFiles 设置本窗口的文件拖入回调（拖到没有 OnDrop 的区域时触发）。
 func (a *App) SetOnDropFiles(fn func(paths []string, x, y float32)) { a.onDrop = fn }
 
@@ -2755,7 +2823,7 @@ func OnKeyGlobal(fn func(uint32)) {
 // RequestRedraw 从任意 goroutine 请求重绘（业务回调修改状态后调用）。
 // RequestRedrawSoft 装饰动画专用：请求重绘，但允许被空闲慢帧节流（8~12fps）。
 //
-// 流星背景 / 桌宠这类「一直在动、但没人盯着」的内容用它；用户输入 / 悬停 / 
+// 流星背景 / 桌宠这类「一直在动、但没人盯着」的内容用它；用户输入 / 悬停 /
 // 动画组件仍用 RequestRedraw，走硬请求不受节流影响。
 func RequestRedrawSoft() {
 	for _, a := range snapshotApps() {

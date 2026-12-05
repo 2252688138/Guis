@@ -183,7 +183,7 @@ func localeDatePattern(info LocaleInfo, style string) string {
 //	HH 两位时（24h）  H 时  hh 两位时（12h）  h 时（12h）  mm 分  m 分  ss 秒  s 秒
 //	a 上下午标记
 //
-// 单引号包住的部分按字面输出（"d 'de' MMMM"），'' 表示一个单引号。
+// 单引号包住的部分按字面输出（"d 'de' MMMM"），” 表示一个单引号。
 func LocaleDatePattern(t time.Time, pattern string) string {
 	info, _ := LocaleInfoOf(Locale())
 	return datePatternWith(t, pattern, info)

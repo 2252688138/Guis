@@ -19,7 +19,7 @@ import (
 // iconTexKey 图标纹理缓存键。
 type iconTexKey struct {
 	Name string
-	Size int   // 纹理边长（设备像素）
+	Size int // 纹理边长（设备像素）
 	// Stroke 线宽 ×100（设计网格单位）：量化后避免浮点误差把缓存拆成多份
 	Stroke int16
 }

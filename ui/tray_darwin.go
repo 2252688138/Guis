@@ -37,11 +37,11 @@ var (
 
 // Tray macOS 托盘图标。
 type Tray struct {
-	item   uintptr // NSStatusItem*
-	button uintptr // NSButton*（statusItem.button）
-	target uintptr // GoguiTrayTarget*
+	item    uintptr // NSStatusItem*
+	button  uintptr // NSButton*（statusItem.button）
+	target  uintptr // GoguiTrayTarget*
 	tooltip string
-	items  []TrayItem
+	items   []TrayItem
 	onClick func()
 	onMenu  func(id int)
 }

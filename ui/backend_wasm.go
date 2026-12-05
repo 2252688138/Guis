@@ -38,10 +38,10 @@ type platformWin struct {
 	canvas  js.Value
 	handler func(Event)
 
-	pw, ph int32   // 画布像素尺寸
+	pw, ph  int32              // 画布像素尺寸
 	present *gpu.PresentTarget // 离屏呈现目标（整帧合成后一次性 blit 上屏）
-	dpr    float32 // 设备像素比
-	uiPx   float32 // 界面缩放（浏览器端固定 1）
+	dpr     float32            // 设备像素比
+	uiPx    float32            // 界面缩放（浏览器端固定 1）
 
 	visible    bool
 	minimized  bool
@@ -614,6 +614,7 @@ func (p *platformWin) Destroy() { p.closed = true }
 func (p *platformWin) AttachCompose(pw, ph int32) {}
 func (p *platformWin) HasCompose() bool           { return false }
 func (p *platformWin) ResizeCompose(pw, ph int32) {}
+
 // ComposeBegin 返回离屏呈现目标：整帧先画进 FBO，由 ComposeEnd 一次性上屏。
 //
 // 直接画默认帧缓冲时，每帧「先清屏再重画」的中间态可能被浏览器合成器抓到，

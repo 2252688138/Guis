@@ -126,7 +126,7 @@ const (
 // ScrollStartCached 单行输入框横向滚动的起点（0 表示不滚动）：光标前文本超出 avail 时，
 // 返回需要从左侧滚出可视区的 rune 数。结果按「光标前文本 + 可用宽度」缓存——
 // 光标不动时每帧都会问同一个问题，而它的计算要对几十个 rune 逐个测量
-//（1900 rune 文本约 20µs / 55 次分配）。
+// （1900 rune 文本约 20µs / 55 次分配）。
 func ScrollStartCached(head []rune, avail float32) int {
 	if avail <= 0 {
 		return 0

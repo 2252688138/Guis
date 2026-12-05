@@ -63,12 +63,12 @@ type CanvasState struct {
 	shapes []CanvasShape
 	bg     string
 
-	tex  *gpu.Texture
-	tw   int
-	th   int
-	pix  []byte
-	fp   uint64
-	hasFP bool
+	tex     *gpu.Texture
+	tw      int
+	th      int
+	pix     []byte
+	fp      uint64
+	hasFP   bool
 	rasters int // 光栅次数（测试 / 诊断用）
 }
 

@@ -22,10 +22,10 @@ import (
 
 // sessionNative 平台原生实现（Windows: LockWorkStation / ExitWindowsEx）。
 var (
-	lockScreenNative  func() error
-	suspendNative     func(hibernate bool) error
-	powerOffNative    func(reboot bool, delay int, force bool) error
-	signOutNative     func(force bool) error
+	lockScreenNative     func() error
+	suspendNative        func(hibernate bool) error
+	powerOffNative       func(reboot bool, delay int, force bool) error
+	signOutNative        func(force bool) error
 	cancelShutdownNative func() error
 )
 

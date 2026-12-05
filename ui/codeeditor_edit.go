@@ -130,7 +130,6 @@ func (e *CodeEditorState) SurroundSelection(open, close rune) bool {
 	return e.Surround(sel, open, close)
 }
 
-
 // textRange 取任意区间文本（不受当前选区限制）。
 func (e *CodeEditorState) textRange(r CodeRange) string {
 	r.Start, r.End = e.clampPos(r.Start), e.clampPos(r.End)
@@ -333,9 +332,9 @@ func (e *CodeEditorState) BracketPair() (CodePos, CodePos, bool) {
 	p := e.clampPos(e.Pos)
 	runes := []rune(e.line(p.Line))
 	var (
-		at  CodePos
-		ch  rune
-		ok  bool
+		at CodePos
+		ch rune
+		ok bool
 	)
 	if p.Col < len(runes) && (codeIsOpenBracket(runes[p.Col]) || codeIsCloseBracket(runes[p.Col])) {
 		at, ch, ok = p, runes[p.Col], true

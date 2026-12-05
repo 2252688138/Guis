@@ -103,8 +103,6 @@ func VideoPlayer(key string, p *Player) *Node {
 		videoWheelVolume(key, p, -dy)
 	}
 
-
-
 	children := []*Node{surface}
 
 	// ---- 字幕（贴画面底部居中，压在控制层之上）----

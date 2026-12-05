@@ -300,7 +300,6 @@ func formatTick(v float64) string {
 	return fmt.Sprintf("%.1f", v)
 }
 
-
 // xmlEscape 转义 XML 特殊字符。
 func xmlEscape(s string) string {
 	r := strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;", "'", "&apos;")

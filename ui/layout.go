@@ -292,6 +292,17 @@ func measureNode(lc *layoutCtx, n *Node, c Constraints, parent *Node) {
 				contentW, contentH = float32(w), float32(h)
 			}
 		}
+	case KSurface:
+		// 立即模式绘制面：默认 320×180，显式尺寸由 Style 覆盖。
+		contentW, contentH = 320, 180
+		if sf := n.Surface; sf != nil {
+			if w, h := sf.Size(); w > 0 && h > 0 {
+				contentW, contentH = float32(w), float32(h)
+			}
+		}
+	case KChart3D:
+		// 3D 图表：默认 420×320，显式尺寸由 Style 覆盖。
+		contentW, contentH = 420, 320
 	case KViewport3D:
 		// 3D 视口：默认 640×360，显式尺寸由 Style 覆盖。
 		contentW, contentH = 640, 360
