@@ -57,10 +57,13 @@ Real running screenshots (1180×760, dark theme). Image files live in [`ui/asset
 
 ## What's new
 
-Recent work focused on list / content pages and a batch of interaction details:
+Recent work covers list / content pages, the CPU widget library's **terminal and code editor**, plus a batch of scrolling and editing polish:
 
 | Area | Added / fixed |
 |---|---|
+| CPU widget library | `ui/softui` gained a CPU **terminal** (`Terminal`) and **code editor** (`CodeEditor`): scrollback, line selection, color slots, blinking caret, IME composition preview, ↑↓ history; gutter + current line + syntax colors + minimap + draggable scrollbar + keyboard editing. Colors match the GPU `ui.DarkCodeTheme` and the xterm theme. `Ctx.OnInput` now queues characters as key events when the focused control is not a text box, so self-drawn widgets receive typed text |
+| Scrolling | The CPU-only gallery (`cmd/galleryCPU`) scrolls by writing a target offset and easing towards it every frame: the frame cap is raised to 60fps while scrolling and `OnInvalidate` returns only the content rect (title bar / sidebar / status bar skip raster and upload). The right scrollbar highlights on hover, drags its thumb, and pages on track clicks |
+| Fixed | The code editor crashed with `slice bounds out of range` after Enter/Backspace changed the current line length while the caret prefix was still sliced with the old length; the line and caret are now re-read after every key, with a regression test in `ui/softui/panel_test.go` (keys / wheel / scrollback) |
 | Version / docs | Version bumped to **v1.2.0**; screenshots now include **pseudo terminal**, **code editor** and **icon rendering** (real 1180×760 captures) |
 | List widgets | `FileTree` (indent levels, expand/collapse, selected row; expand state is remembered per `Key` and collapsed subtrees are not built), `MediaCard` (cover / badge / score / title / tags / action button), `ListRows` (icon or avatar, checkbox, dividers, selected row), `PostCard` (community post with likes / comments / shares), `Pager` (ellipsis folding + locked pages) |
 | Gallery | The “Lists & Tables” page now uses **in-page underlined tabs**: List (tree / cards / rows / posts / pager) and Table (data table / chat / virtual list / drag-reorder / empty states) |
@@ -303,6 +306,23 @@ Beyond primitives (`Box/Row/Column/Center/Spacer/Text/Button/Scroll/Stack`), `ui
 
 Engine capabilities behind them: `Stack` layering, absolute positioning (`AbsFill/AbsTL/AbsTR/AbsBL/AbsBR/AbsCenter/AbsBottom`), focus & keyboard (`FocusOn`, `OnCharEvt/OnKeyEvt`, `ui.SetFocus`), per-frame animation (`AnimOn` + `ui.AnimTime()`, `Tween`/`Spring`/`Keyframes`), coordinate-aware taps (`TapAt`), dragging (`DragEvt`), hover dedup (`OnHoverEvt`), `DisabledOn`, built-in scrollbars, text measuring (`ui.TextWidth`), tooltips (`ui.SetTooltip`).
 
+### CPU widget library (`ui/softui`)
+
+`ui` widgets ride the GPU node tree; `ui/softui` is a **parallel** immediate-mode library that rasterizes straight into `ui.Surface` (a pure-CPU canvas, no GPU required). Each frame you call controls in order and pass pointers for the state you want written back; hit areas are registered while drawing and resolved top-most on the next frame.
+
+| Group | Components |
+|---|---|
+| Basics | `Button`, `IconButton`, `Switch`, `SwitchRow`, `Checkbox`, `Radio`, `Slider`, `Segmented`, `Progress`, `Spinner`, `Badge`, `Tag`, `Card`, `Divider`, `Avatar`, `Toast`, `Scrollbar` |
+| Forms | `TextBox`, `TextArea`, `Search`, `Dropdown`, `Stepper`, `ColorSwatches`, `Rating`, `Uploader`, `Kbd` |
+| Navigation / feedback | `Tabs`, `NavList`, `Breadcrumb`, `Collapse`, `Steps`, `Alert`, `Pagination`, `Menu`, `Tree`, `Empty` |
+| Data / charts | `Table`, `List`, `KV`, `Stat`, `LineChart`, `BarChart`, `Donut`, `Sparkline` |
+| Overlays | `Tooltip`, `Modal`, `Drawer`, `SkeletonBlock`, `ProgressRing` |
+| Terminal / editor | `Terminal` (scrollback, line selection, color slots, caret, IME composition) and `CodeEditor` (gutter, current line, syntax colors, minimap, scrollbar, keyboard editing) |
+
+- Entry point: `softui.New(surf)` → `BeginFrame(dt)` → call controls → `EndFrame()`. Clicks, drags, wheel, keys and IME all feed the context through `OnPointerDown`, `OnPointerMove`, `OnPointerUp`, `OnWheel`, `OnKey`, `OnInput`, `SetComposing`.
+- Demos: `cmd/softuidemo` (widget tour, `-png` writes offscreen captures) and `cmd/galleryCPU` (the 14 pages of `cmd/gallery`, redrawn entirely by `ui.Surface`; `--case <id>` jumps straight to a page).
+- Relationship to the GPU widgets: both coexist and share the palette (`softui.Palette` mirrors the `ui` theme tokens; terminal/editor colors mirror the xterm theme and `ui.DarkCodeTheme`). A page can be fully CPU-painted, or embed a `ui.Surface` inside a GPU tree.
+
 ## Official site (cmd/guis-site)
 
 `cmd/guis-site` is the GUIS landing page: dark gradient with glow blobs, floating nav, platform/feature cards, and live component demos (switch / slider / rating / chart / icons / color tokens). The same code builds a desktop exe and a Web (WASM) bundle.
@@ -384,13 +404,17 @@ guis/
 │   ├── layout.go   measure + arrange, font cache
 │   ├── scale.go    UI zoom + supersampling control
 │   ├── node.go     declarative nodes and constructors
-│   └── style.go    style DSL
+│   ├── style.go    style DSL
+│   ├── surface*.go pure-CPU canvas (per-pixel raster, partial invalidation, dirty upload)
+│   └── softui/     pure-CPU immediate-mode widget library (runs on ui.Surface)
 ├── internal/
 │   ├── gpu/        GLSL shaders, batching, textures, clip, blur, resolve
 │   ├── text/       opentype rasterization, atlas, metrics, emoji
 │   ├── win32/      Win32 + WGL bindings (purego), WebView2, Media Foundation
 │   └── geom/       geometry primitives
 ├── cmd/gallery/    full component gallery (8 category pages, in-page tabs)
+├── cmd/galleryCPU/ the same 14 pages drawn entirely by ui.Surface (--case <id>)
+├── cmd/softuidemo/ pure-CPU widget tour (-png offscreen captures)
 └── tools/          fonttest / atlasdump / layouttest
 ```
 

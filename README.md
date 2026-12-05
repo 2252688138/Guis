@@ -60,10 +60,13 @@
 
 ## 最近更新
 
-本轮集中补齐「列表 / 内容型页面」组件与一批交互细节：
+本轮补齐「列表 / 内容型页面」组件、纯 CPU 组件库里的**终端与代码编辑器**，以及一套滚动与编辑交互的打磨：
 
 | 方向 | 新增 / 修复 |
 |---|---|
+| CPU 组件库 | `ui/softui` 新增 CPU 版 **终端** `Terminal` 与 **代码编辑器** `CodeEditor`：回看滚动 / 点击选中行 / 行内颜色槽 / 闪烁光标 / 输入法组字预览 / ↑↓ 历史；行号槽 + 当前行高亮 + 语法着色 + 小地图 + 可拖动滚动条 + 键盘编辑，配色与 GPU 版 `ui.DarkCodeTheme`、xterm 主题同色；`Ctx.OnInput` 在焦点不是输入框时改走按键队列，自绘控件也能收到字符 |
+| 滚动体验 | 纯 CPU 界面（`cmd/galleryCPU`）的纵向滚动改为「滚轮只写目标值 + 逐帧指数缓动」：滚动期间帧率上限抬到 60fps，`OnInvalidate` 只返回内容区矩形走局部帧（标题栏 / 侧栏 / 状态栏整块跳过光栅与上传）；右侧滚动条支持悬停高亮、拖滑块跟手、点轨道翻屏 |
+| 修复 | 代码编辑器在回车拆行 / 退格并行后仍按旧行长截取光标前缀，会 `slice bounds out of range` 崩溃；已改为按键后重取当前行并夹紧光标，并补上下回归测试 `ui/softui/panel_test.go`（键盘 / 滚轮 / 回看全链路） |
 | 版本 / 文档 | 版本号升至 **v1.2.0**；界面预览补齐**伪终端**、**代码编辑器**、**图标渲染**三张真机截图（1180×760） |
 | 办公文档 | 新增 `internal/office`（零依赖 xlsx / docx / pdf 读写，含 TrueType 字体子集嵌入）与 `ui/office.go`（工作表 / 文档流 / PDF 页面渲染 + 打印 + `ExportPDF`），gallery 新增「办公文档」页 |
 | 列表组件 | `FileTree` 文件树（缩进层级 / 展开折叠 / 选中高亮，展开态按 Key 记忆、折叠子树不建节点）、`MediaCard` 图文卡片（封面 / 角标 / 评分 / 标题 / 标签 / 操作按钮）、`ListRows` 列表行（图标 / 标题 / 副标题 / 右侧标签，支持多选与分隔线）、`PostCard` 社区帖子、`Pager` 数字分页（省略号折叠 + 上锁页禁用） |
@@ -339,6 +342,23 @@ ui.Button("组件库", func() {
 - 文本测量：`ui.TextWidth(s, size, weight)`
 - 提示浮层：`ui.SetTooltip` / `ui.TooltipLayer()`（放在根 Stack 最上层）
 
+### 纯 CPU 组件库（`ui/softui`）
+
+`ui` 的控件走 GPU 节点树；`ui/softui` 是**另一套并行**的立即模式组件库，直接把像素光栅到 `ui.Surface`（纯 CPU 画布，零 GPU 依赖）：每帧顺序调控件、传指针拿回状态，命中区在绘制时登记、下一帧倒查最上层。
+
+| 分类 | 组件 |
+|---|---|
+| 基础 | `Button` `IconButton` `Switch` `SwitchRow` `Checkbox` `Radio` `Slider` `Segmented` `Progress` `Spinner` `Badge` `Tag` `Card` `Divider` `Avatar` `Toast` `Scrollbar` |
+| 表单 | `TextBox` `TextArea` `Search` `Dropdown` `Stepper` `ColorSwatches` `Rating` `Uploader` `Kbd` |
+| 导航 / 反馈 | `Tabs` `NavList` `Breadcrumb` `Collapse` `Steps` `Alert` `Pagination` `Menu` `Tree` `Empty` |
+| 数据 / 图表 | `Table` `List` `KV` `Stat` `LineChart` `BarChart` `Donut` `Sparkline` |
+| 浮层 | `Tooltip` `Modal` `Drawer` `SkeletonBlock` `ProgressRing` |
+| 终端 / 编辑器 | `Terminal`（回看滚动 / 行选区 / 颜色槽 / 光标 / 输入法组字）、`CodeEditor`（行号 / 当前行 / 语法着色 / 小地图 / 滚动条 / 键盘编辑） |
+
+- 入口：`softui.New(surf)` 拿上下文，`BeginFrame(dt)` → 逐控件调用 → `EndFrame()`；点击 / 拖动 / 滚轮 / 键盘 / 输入法统一走 `OnPointerDown` `OnPointerMove` `OnPointerUp` `OnWheel` `OnKey` `OnInput` `SetComposing`。
+- 示例：`cmd/softuidemo`（组件总览，`-png` 可离屏快照）与 `cmd/galleryCPU`（与 `cmd/gallery` 一一对应的 14 个页面，`--case <id>` 直进某页，全部由 `ui.Surface` 逐像素绘制）。
+- 与 GPU 控件的关系：两套并存、色板对齐（`softui.Palette` 对应 `ui` 主题 token，终端 / 编辑器配色对应 xterm 主题与 `ui.DarkCodeTheme`）；页面可以整块用 CPU 画，也可以只在 GPU 树的局部挂一块 `ui.Surface`。
+
 ## 界面案例
 
 `cmd/gallery` 提供 9 个按组件类型聚合的页面，左侧列表切换；其中「列表与表格」「媒体播放」「系统操作」「办公文档」还带**页内页签**，点击与输入均可交互：
@@ -463,7 +483,9 @@ guis/
 │   ├── layout.go  measure + arrange
 │   ├── node.go    声明式节点与构造器
 │   ├── style.go   样式 DSL
-│   └── debug.go   布局树打印
+│   ├── debug.go   布局树打印
+│   ├── surface*.go  纯 CPU 画布（逐像素光栅 / 局部失效 / 脏区上传）
+│   └── softui/    纯 CPU 组件库（Surface 上的立即模式控件，与 GPU 控件并存）
 ├── httpc/         类 axios 的 HTTP 客户端（实例配置/拦截器/重试/进度/multipart/wasm 降级）
 ├── netx/          裸传输层：TCP 长度前缀分帧 / UDP 连接式与监听式收发
 ├── grpcx/         轻量 gRPC 客户端与服务端（零第三方依赖，默认 JSON codec）
@@ -473,6 +495,8 @@ guis/
 │   ├── win32/     Win32 + WGL 绑定（purego 动态加载）
 │   └── geom/      几何类型
 ├── cmd/gallery/   示例应用（8 个分类页 + 页内页签）
+├── cmd/galleryCPU/  与 gallery 一一对应的 14 个页面，全部 ui.Surface 逐像素绘制
+├── cmd/softuidemo/  纯 CPU 组件库示例（-png 可离屏快照）
 └── tools/         fonttest / atlasdump / layouttest 调试工具
 ```
 
