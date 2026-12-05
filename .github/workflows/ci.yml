@@ -46,17 +46,32 @@ jobs:
       # 长期没有回归覆盖。只在 Windows runner 上放开（这些包含窗口、进程内存等平台绑定
       # 测试，需各自 runner 的环境单独调通）。首轮失败重跑一次，吸收 CI 高负载下已知的
       # 环境敏感 flaky（例如进程内存扫描测试，本地单独跑稳定通过）。
+      # 失败细节必须落进 annotation 与 job summary：公开仓库的 Actions 日志未登录看不到，
+      # 只有 ::error:: 注解与 $GITHUB_STEP_SUMMARY 能被外部（含 CI 机器人）读到。
       - name: 单测（全包 · Windows）
         if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
           $pkgs = "./internal/... ./httpc/... ./netx/... ./grpcx/... ./netplay/... ./script/... ./game/"
-          go test $pkgs -count=1
+          $log = "full-test.log"
+          go test $pkgs -count=1 2>&1 | Tee-Object -FilePath $log
           if ($LASTEXITCODE -ne 0) {
             Write-Host "::warning::首轮单测有失败，重跑一次（高负载敏感的测试在 CI 上偶发）"
-            go test $pkgs -count=1
+            go test $pkgs -count=1 2>&1 | Tee-Object -FilePath $log -Append
           }
-          exit $LASTEXITCODE
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            $bad = Get-Content $log | Select-String -Pattern '^(--- FAIL|FAIL|panic:|# )' | Select-Object -First 12
+            foreach ($l in $bad) {
+              $msg = ($l.Line -replace '%', '%25') -replace "`r", ''
+              Write-Host "::error title=单测失败::$msg"
+            }
+            $fence = '```'
+            $sum = "### 单测（全包 · Windows）失败摘要`n`n" + $fence + "text`n"
+            $sum += (($bad | ForEach-Object { $_.Line }) -join "`n") + "`n" + $fence + "`n"
+            $sum | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }
+          exit $code
 
       # game 引擎回归门禁：game/test 是 46 个外部测试包（package game_test），已入库。
       # 两个坑都踩过，别改回去：
