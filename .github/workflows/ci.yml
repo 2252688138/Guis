@@ -52,14 +52,16 @@ jobs:
         if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
-          $pkgs = "./internal/... ./httpc/... ./netx/... ./grpcx/... ./netplay/... ./script/... ./game/"
+          # PowerShell 不会对字符串做分词：必须写成数组再用 @pkgs 展开，
+          # 否则 go 收到的是「一个含空格的包模式」→ matched no packages → 直接失败（旧写法就死在过这里）。
+          $pkgs = @("./internal/...", "./httpc/...", "./netx/...", "./grpcx/...", "./netplay/...", "./script/...", "./game")
           $log = "full-test.log"
           # 用 *> 重定向：PowerShell 的 2>&1 | 会把 stderr 包成 "go.exe : ..."，行首被污染就抓不到 FAIL。
-          & go test $pkgs -count=1 *> $log
+          & go test @pkgs -count=1 *> $log
           $code = $LASTEXITCODE
           if ($code -ne 0) {
             Write-Output "::warning::首轮单测有失败，重跑一次（高负载敏感的测试在 CI 上偶发）"
-            & go test $pkgs -count=1 *>> $log
+            & go test @pkgs -count=1 *>> $log
             $code = $LASTEXITCODE
           }
           if ($code -ne 0) {
