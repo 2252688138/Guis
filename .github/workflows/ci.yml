@@ -54,21 +54,25 @@ jobs:
         run: |
           $pkgs = "./internal/... ./httpc/... ./netx/... ./grpcx/... ./netplay/... ./script/... ./game/"
           $log = "full-test.log"
-          go test $pkgs -count=1 2>&1 | Tee-Object -FilePath $log
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "::warning::首轮单测有失败，重跑一次（高负载敏感的测试在 CI 上偶发）"
-            go test $pkgs -count=1 2>&1 | Tee-Object -FilePath $log -Append
-          }
+          # 用 *> 重定向：PowerShell 的 2>&1 | 会把 stderr 包成 "go.exe : ..."，行首被污染就抓不到 FAIL。
+          & go test $pkgs -count=1 *> $log
           $code = $LASTEXITCODE
           if ($code -ne 0) {
-            $bad = Get-Content $log | Select-String -Pattern '^(--- FAIL|FAIL|panic:|# )' | Select-Object -First 12
-            foreach ($l in $bad) {
-              $msg = ($l.Line -replace '%', '%25') -replace "`r", ''
-              Write-Host "::error title=单测失败::$msg"
+            Write-Output "::warning::首轮单测有失败，重跑一次（高负载敏感的测试在 CI 上偶发）"
+            & go test $pkgs -count=1 *>> $log
+            $code = $LASTEXITCODE
+          }
+          if ($code -ne 0) {
+            # 把日志尾部原样抛成注解：公开仓库未登录看不到 Actions 日志，
+            # 这是唯一能让外部（含 CI 机器人）读到失败详情的通道。
+            $tail = Get-Content $log -Tail 80 | Where-Object { $_ -match '\S' } | Select-Object -Last 18
+            foreach ($l in $tail) {
+              $msg = ($l -replace '%', '%25') -replace "`r", ''
+              Write-Output "::error title=单测失败::$msg"
             }
             $fence = '```'
-            $sum = "### 单测（全包 · Windows）失败摘要`n`n" + $fence + "text`n"
-            $sum += (($bad | ForEach-Object { $_.Line }) -join "`n") + "`n" + $fence + "`n"
+            $sum = "### 单测（全包 · Windows）失败日志尾部`n`n" + $fence + "text`n"
+            $sum += (($tail) -join "`n") + "`n" + $fence + "`n"
             $sum | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           }
           exit $code
