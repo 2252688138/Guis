@@ -358,6 +358,7 @@ ui.Button("组件库", func() {
 - 入口：`softui.New(surf)` 拿上下文，`BeginFrame(dt)` → 逐控件调用 → `EndFrame()`；点击 / 拖动 / 滚轮 / 键盘 / 输入法统一走 `OnPointerDown` `OnPointerMove` `OnPointerUp` `OnWheel` `OnKey` `OnInput` `SetComposing`。
 - 示例：`cmd/softuidemo`（组件总览，`-png` 可离屏快照）与 `cmd/galleryCPU`（与 `cmd/gallery` 一一对应的 14 个页面，`--case <id>` 直进某页，全部由 `ui.Surface` 逐像素绘制）。
 - 与 GPU 控件的关系：两套并存、色板对齐（`softui.Palette` 对应 `ui` 主题 token，终端 / 编辑器配色对应 xterm 主题与 `ui.DarkCodeTheme`）；页面可以整块用 CPU 画，也可以只在 GPU 树的局部挂一块 `ui.Surface`。
+- 整窗 CPU 界面的形态、性能实测（光栅单价 / 整窗耗时 / 画布尺寸预算）与平台支持矩阵，见 [`docs/api/47-softui.md`](docs/api/47-softui.md)（§10–§12）。
 
 ## 界面案例
 

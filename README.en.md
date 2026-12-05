@@ -322,6 +322,7 @@ Engine capabilities behind them: `Stack` layering, absolute positioning (`AbsFil
 - Entry point: `softui.New(surf)` → `BeginFrame(dt)` → call controls → `EndFrame()`. Clicks, drags, wheel, keys and IME all feed the context through `OnPointerDown`, `OnPointerMove`, `OnPointerUp`, `OnWheel`, `OnKey`, `OnInput`, `SetComposing`.
 - Demos: `cmd/softuidemo` (widget tour, `-png` writes offscreen captures) and `cmd/galleryCPU` (the 14 pages of `cmd/gallery`, redrawn entirely by `ui.Surface`; `--case <id>` jumps straight to a page).
 - Relationship to the GPU widgets: both coexist and share the palette (`softui.Palette` mirrors the `ui` theme tokens; terminal/editor colors mirror the xterm theme and `ui.DarkCodeTheme`). A page can be fully CPU-painted, or embed a `ui.Surface` inside a GPU tree.
+- The whole-window CPU layout, measured performance (per-pixel cost / full-window timings / canvas size budget) and the platform support matrix are documented in [`docs/api/47-softui.md`](docs/api/47-softui.md) (§10–§12).
 
 ## Official site (cmd/guis-site)
 

@@ -70,7 +70,7 @@ ui.Main()
   按下时倒查最后一个命中项，即最上层控件（绘制顺序即 z 序，与冒泡规则一致）。
 - 因此点击需要两帧才会反馈：第一帧结算 `down/up`，第二帧派发到具体控件。
   这与 Dear ImGui 等立即模式 GUI 的通行做法一致。
-- `Ctx` 保存所有跨帧状态：命中区、按下/拖动中的 ID、焦点、输入框编辑状态、
+- `softui.Ctx` 保存所有跨帧状态：命中区、按下/拖动中的 ID、焦点、输入框编辑状态、
   滚动偏移、字体缓存。界面函数本身可以完全无状态（状态放业务结构体里）。
 
 ## 4. 上下文 API
@@ -173,7 +173,7 @@ c.OnInput("粘贴的文字") // 剪贴板 / 输入法上屏
 ```
 
 `OnChar` / `OnKey` 只有获得键盘焦点的节点才收得到，所以需要让 Surface 节点拿到焦点
-（demo 里用 `ui.SetFocus("softui-demo")` 保持焦点）。点击控件时 `Ctx` 会自动把焦点
+（demo 里用 `ui.SetFocus("softui-demo")` 保持焦点）。点击控件时 `softui.Ctx` 会自动把焦点
 切到被点的 ID 上，输入框即可开始编辑。
 
 ## 8. 性能建议
@@ -184,6 +184,7 @@ c.OnInput("粘贴的文字") // 剪贴板 / 输入法上屏
   持续请求下一帧。
 - **悬停节流**：`OnHoverAt` 每帧都会回调，坐标没变就不要请求重绘（demo 里比对上次坐标）。
 - **大列表**：`Table` / `List` 自带滚轮滚动与裁剪，行数上千时也只画视口内的行。
+- **先看实测再调参**：光栅单价、整窗耗时、各尺寸画布的建议见 §11。
 
 ## 9. 接入已有应用（galleryCPU 的做法）
 
@@ -192,13 +193,147 @@ c.OnInput("粘贴的文字") // 剪贴板 / 输入法上屏
 1. 页面函数与其它页同签名：`func (a *app) pageSoftUI(p pal, c ui.RectF)`，在
    `draw()` 的 switch 里加一个 `case` 即可（见 `cmd/galleryCPU/main.go`）。
 2. 上下文懒创建并同步主题：`a.soft = softui.New(a.surf, softPal(p))`，之后每帧
-   `SetPalette` 保证深浅切换即时生效。
+   `Ctx.SetPalette` 保证深浅切换即时生效。
 3. 把应用已有的鼠标事件转发进上下文（`softMove` / `softClick` / `softDrag`）：
    只转发坐标，不需要额外命中判断——softui 自己维护命中区栈，页面外的点击不命中
    任何 softui 控件，因此与宿主自己的命中区互不干扰。
 4. 页面每帧 `BeginFrame(dt)` → 画控件 → `EndFrame()`；布局仍由业务代码按矩形摆放。
 
-## 10. 验证
+## 10. 整窗 CPU 界面（galleryCPU）
+
+`ui.Surface` 最典型的用法不是「嵌一个小画布」，而是**整窗只有一张画布**：标题栏、侧栏、滚动条、卡片、图表、终端、编辑器全部由 CPU 逐像素画出来。`cmd/galleryCPU` 就是这个形态的完整示例，与 GPU 版 `cmd/gallery` 一一对应 14 个页面：
+
+```bash
+go run ./cmd/galleryCPU                        # 完整界面
+go run ./cmd/galleryCPU --case code            # 直进某一页
+GALLERYCPU_PAGE=13 go run ./cmd/galleryCPU     # 环境变量写法，优先级更高
+```
+
+页面 ID：`basic` `form` `list` `media` `layout` `charts` `anim` `text` `system` `office` `icons` `code` `net` `term`。
+
+| 层 | 实现方式 |
+|---|---|
+| 标题栏 / 侧栏 / 状态栏 | 只在整幅帧重画；局部帧与滚动时保持上一帧像素 |
+| 页面内容 | 滚轮只写 `scrollTarget`，`stepScroll` 逐帧指数缓动到 `scrollY`，绘制时整体平移 |
+| 右侧滚动条 | 轨道 / 滑块自绘，支持悬停高亮、拖滑块跟手、点轨道翻一屏 |
+| 局部帧 | 滚动 / 动画期间 `OnInvalidate` 只返回内容区矩形，标题栏与侧栏整块跳过光栅与上传 |
+| 控件 | 全部来自 `ui/softui`（按钮 / 表格 / 图表，以及 CPU 版 `Terminal` 与 `CodeEditor`） |
+
+三个必守约定：
+
+1. **每帧开头显式铺底**：`Persist: true` 时 `Surface` 不自动清屏，而局部帧只擦脏区，所以整幅帧里必须先 `s.Clear(bg)`（否则未画到的区域是纯黑 `(0,0,0)`）。
+2. **静止就停帧**：无脏区、无动画时不要再请求下一帧；已有输入时再打开 `Animate(true)` 并 `Invalidate()`。galleryCPU 静止时的光栅帧数是 **0**。
+3. **静态内容不进局部帧**：局部帧里命中区沿用上一帧的登记结果（`Invalidating()` 为真时不要重复登记），否则命中会越积越多。
+
+## 11. 性能：实测数据与预算
+
+> 实测环境：Ryzen 5 3600（6C/12T）、Windows 11、Go 1.26、单线程光栅。
+> 数字全部可由下面两条命令复跑，不做美化。
+
+```bash
+go test ./ui -bench Surface -benchtime 40x            # 光栅底层（1920×1080 画布）
+go test ./cmd/galleryCPU -bench GCPU -benchtime 40x   # 整窗界面（1166×766）
+```
+
+### 11.1 光栅底层（1920×1080 = 2.07M 像素）
+
+| 基准 | 场景 | 耗时/帧 |
+|---|---|---|
+| `BenchmarkSurfaceStatic` | 静止（无绘制调用、无脏区） | **75 ns**（几乎零成本） |
+| `BenchmarkSurfaceIncremental` | 只在 200×200 区域重绘 + 增量上传 | **0.18 ms** |
+| `BenchmarkSurfaceClearOnly` | 整幅不透明填充 | **2.5 ms**（≈ 1.2 ns/像素） |
+| `BenchmarkSurfaceHUD` | 2000 条 30px 短线 + 100 字形 | **7.0 ms** |
+| `BenchmarkSurfaceScene` | 2000 条贯穿全屏的 1px 斜线（≈ 2.2M 像素覆盖）+ 10 行文本 | **75 ms**（压力上限，不是真实界面） |
+
+### 11.2 整窗界面（galleryCPU，1166×766 = 0.89M 像素）
+
+| 页面 | 整幅重绘 | 局部帧 |
+|---|---|---|
+| 动画页（粒子 / 波形） | 14.0 ms | 12.0 ms |
+| 图表页 | 13.1 ms | — |
+| 基础控件页 | 14.0 ms | — |
+
+### 11.3 预算怎么估
+
+单帧成本 ≈ **脏区像素 × 单价**；单价按场景拉开一个数量级：
+
+| 场景 | 单价 |
+|---|---|
+| 纯色 / 圆角矩形填充 | ≈ 1.2 ns/像素 |
+| 真实控件页（文字 + 描边 + 圆角 + 阴影） | ≈ 15 ns/像素 |
+
+| 画布尺寸 | 整幅重绘可否接受 | 建议 |
+|---|---|---|
+| ≤ 800×600 | 可以（≈ 2~5 ms） | 直接整幅重绘 |
+| 1166×766 | 勉强（13~14 ms） | 局部失效 + 静止停帧，或只重绘变化块 |
+| 1920×1080 | 不行 | 必须 `InvalidateRect` 局部帧 / 缩小画布 |
+| 2560+ / 4K | 不要 | 只有局部帧可行 |
+
+### 11.4 库里已有的优化（业务代码无需额外做）
+
+| 手段 | 效果 |
+|---|---|
+| 静止零成本 | 无脏区且非动画时跳过整帧回调与光栅（75 ns） |
+| 局部失效 `InvalidateRect` / `OnInvalidate` / `SkipFrame` | 1080p 只重绘 200×200：75 ms 级场景降到 0.18 ms |
+| 脏矩形增量上传 | 只传变化区，不再整幅 `glTexSubImage2D` |
+| 圆角快路径 | 直边批量 `fillRect` + 只对 4 个 `rad×rad` 角块算 SDF |
+| 描边按行收敛 | 圆角描边只在左右两条竖带逐像素 |
+| 阴影内区快填 | `shadowRound` 对距边界超过 blur 的腰身一次铺满 |
+| 字形缓存 | 字号按 1/4 像素量化缓存 `text.Font`，字形走图集复用 |
+| 悬停 2px 阈值 | 亚像素抖动不再每帧把脏区点亮（否则静止也满帧重绘） |
+| 滚动目标值 + 缓动 | 滚轮事件密度与帧率解耦，滚动期间帧率上限抬到 60fps |
+
+### 11.5 反面清单（实测最容易踩的）
+
+- 每帧 `Clear` + 几十层半透明叠画：越叠越慢，而且永远没法局部失效。
+- 在 `OnHoverAt` 里无条件请求重绘：鼠标停在窗口上就满帧。
+- `Scale = 2` 的大画布：像素量 ×4，成本同比例上升。
+- 把整窗 CPU 画布塞进 4K 窗口还整幅重绘。
+
+## 12. 平台与能力支持
+
+### 12.1 平台
+
+`ui/surface*.go` 与 `ui/softui/*` 都是**纯 Go、无平台构建标签**，同一份代码在所有后端上跑；后端只负责把 Surface 的脏矩形当纹理贴上去。
+
+| 平台 | 后端 | 状态 |
+|---|---|---|
+| Windows | WGL（OpenGL） | 已验证（galleryCPU / softuidemo 的日常开发环境） |
+| 浏览器 | WebGL2 / WebGL1 | 已验证可编译：`GOOS=js GOARCH=wasm go build ./ui/softui ./cmd/softuidemo` 通过 |
+| Linux | GLX / X11 | 复用同一套 Surface 代码（未逐一验证） |
+| Android | EGL / GLES3 | 需 cgo + NDK（框架既有前提；`CGO_ENABLED=0` 会因 `internal/android` 的构建约束被排除，与 softui 无关） |
+| macOS / iOS | 各自后端 | 复用同一套 Surface 代码（未验证） |
+
+### 12.2 输入能力
+
+| 能力 | 接入方式 | 备注 |
+|---|---|---|
+| 鼠标 | `Node.OnClickAt` / `OnHoverAt` / `OnDrag` → `Ctx.OnPointerDown` / `Ctx.OnPointerMove` / `Ctx.OnPointerUp` | 命中区「上一帧登记、本帧倒查最上层」，绘制顺序即 z 序 |
+| 触摸 | 同上（安卓触摸走节点的 `OnTouch` / `OnDrag`） | 手指拖动可直接驱动 softui 指针 |
+| 滚轮 | `Node.OnScroll` → `Ctx.OnWheel(dy)` | 正数向上；`Table` / `List` / `Terminal` / `CodeEditor` 各自维护内部偏移 |
+| 键盘 | `App.SetOnChar` / `App.SetOnTextInput` → `Ctx.OnKey(KeyEvent)` | Surface 节点不参与节点焦点，必须走全局字符回调（见 §7） |
+| 输入法 | `Ctx.SetComposing` + `App.SetTextInputRect` | 组字预览画在光标处并带下划线；候选框定位目前只在 win32（ImmSetCompositionWindow） |
+| 剪贴板 / 拖放 | `ui.ClipboardText` / `ClipboardSetText`、`Node.OnDrop` | 组件库本身不含剪贴板，由宿主接；wasm 端读剪贴板为空，只能写 |
+
+### 12.3 视觉与文字
+
+- **DPI / 缩放**：`SurfaceOptions.Scale` 是设备像素倍率（逻辑尺寸 × Scale = 缓冲像素），默认取 `ui.UIScale()`。GPU 路线的整帧 SSAA 不参与 Surface，需要更细腻就调 Scale，成本按 Scale² 增长。
+- **绘制能力**：矩形 / 圆角 / 圆 / 弧 / 路径 / 多边形 / 描边 / 虚线 / 线性与径向渐变 / 软阴影 / 模糊 / 圆角裁剪 / 坐标变换 / 离屏图层 / 九宫格 / 内嵌图片（完整清单见 `46-surface`）。
+- **文字**：走 `internal/text`（opentype 光栅 + 图集），`SurfaceTextStyle` 支持字号、字重、颜色、对齐与截断；彩色 emoji 依赖传入的字体。
+- **主题**：`softui.Palette` 对应 `ui` 的主题 token，`Ctx.SetPalette` 可即时切换深浅；终端 / 编辑器配色分别对齐 xterm 主题与 `ui.DarkCodeTheme`。
+
+### 12.4 不支持 / 需要自己补
+
+| 项 | 现状 |
+|---|---|
+| GPU 加速 | 没有。单线程纯 CPU 光栅，多核不会自动加速；`Surface` 本身非并发安全（要分块并发得自己加锁/分画布） |
+| 硬件合成 | 没有。半透明叠层越多越慢，靠脏区与提前合图 |
+| 系统无障碍语义 | 没有。`KSurface` 在 a11y 检查里只被识别成一个 surface 节点，读屏软件拿不到子控件 |
+| Tab 焦点链 | 没有。softui 的焦点由宿主通过点击 / `FocusOn` 指定 |
+| 系统级 IME 候选框 | 仅 win32 定位；其它平台组字预览照常，候选框位置由系统决定 |
+| 原生滚动条 / 菜单 / 文件对话框 | 不在组件库内，需要时用 `ui` 的对应 API（GPU 节点或系统调用） |
+
+## 13. 验证
 
 ```bash
 go test ./ui/softui/                                  # 渲染 / 点击 / 拖动 / 输入 / 滚动 / 主题
