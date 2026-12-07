@@ -64,6 +64,7 @@ func tablePage() *ui.Node {
 		chatSection(),
 		padSection(suiteVListCard()),
 		padSection(suiteTableCard()),
+		padSection(suiteTableProCard()),
 		padSection(suiteStatesCard()),
 		treeTableSection(),
 		transferSection(),
