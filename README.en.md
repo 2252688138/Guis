@@ -77,6 +77,7 @@ Recent work covers list / content pages, the CPU widget library's **terminal and
 | Rendering | Glyph runs are cached per string (`text.Font.GlyphsFor`), so text drawing no longer locks and hashes once per character — 300 Chinese lines went from 362µs to 10µs; shape/text vertices are written in one grow-and-fill step; GL program / VAO / texture / viewport uniforms are cached, so batch switches stop issuing redundant driver calls; `paintText` no longer allocates a closure per text node per frame |
 | Memory | Idle trimming now shrinks the vertex scratch buffers back to their initial capacity (after a 100k-row table they grow to ~7MB); the image size cache is capped at 4096 entries; the glyph-run cache is capped by both entry count and total glyph count |
 | Widget cache | New `Style.CacheOn()` / `ui.CachedLayer(key, bg, child)`: a subtree whose content is stable is snapshotted into a texture after its first paint, then re-blitted as a single image — no vertex building, no glyph lookups. Opt in per heavy panel (long document blocks, info cards); it silently falls back to normal painting when the node has a border / shadow / interactive child / animation / image, and `GUIS_FPS=1` reports `layer=hits/misses` |
+| Tables | `ui.TableV` gained multi-select with row states, column filters, column show/hide, frozen columns, cell editing, CSV / TSV export and `TablePager` pagination; new full example `cmd/tabledemo` plus `docs/api/40-list-table.md`; version bumped to **v1.3.3** |
 
 ## Why it looks like the web without a browser
 
@@ -105,7 +106,7 @@ go install github.com/2252688138/Guis/cmd/gallery@latest   # full showcase (comp
 Your go.mod will contain:
 
 ```
-require github.com/2252688138/Guis v1.3.1
+require github.com/2252688138/Guis v1.3.3
 ```
 
 Requires **Go ≥ 1.26**. Pure Go, no cgo: it talks to system libraries directly
