@@ -164,10 +164,12 @@ func (c *Ctx) Input(id string, r ui.RectF, text *string, placeholder string) boo
 	}
 	// 输入法：上报输入框矩形（候选框跟随光标）+ 画组字中预览串。
 	if focused {
+		c.SetTextInputRect(r) // softui 侧留存，宿主用 SetIMEHost 接到平台层
 		if cur := ui.Current(); cur != nil {
 			cur.SetTextInputRect(r.X, r.Y, r.W, r.H)
 		}
 	}
+	c.a11y(id, ui.A11yTextField, placeholder, st.text)
 	if focused && c.composing != "" {
 		cx := tx + pw
 		cw, _ := c.Measure(c.composing, fsBody, wtRegular)

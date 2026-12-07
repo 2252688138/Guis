@@ -483,10 +483,10 @@ func inputNodeOpt(key, value, placeholder string, password bool, h float32, flat
 		return out
 	}
 
-	var content *Node
+	var content, caretLayer *Node
 	if focused {
-		// 光标闪烁：1.0s 周期，动画节点驱动逐帧重绘
-		showCaret := int(AnimTime()*2)%2 == 0
+		// 光标闪烁：按系统闪烁间隔交替，交互后重新计时
+		showCaret := inputCaretVisible(key)
 		cells := segCells(scrollStart, caret)
 		// IME 组合串：高亮背景显示，光标不闪烁（输入法正在编辑）
 		if comp := ComposingText(); comp != "" && !password {
@@ -501,11 +501,14 @@ func inputNodeOpt(key, value, placeholder string, password bool, h float32, flat
 			})
 			showCaret = false
 		}
-		if showCaret {
-			cells = append(cells, Box().St(St().W(1.5).H(caretH).BgC(ColPrimary).MarXY(0.5, 0)))
-		}
 		cells = append(cells, segCells(caret, len(runes))...)
 		content = Row(cells...).St(St().AnimSlowOn())
+		if showCaret {
+			// 光标画在覆盖层：绝对定位不进文本流，否则文本行会被挤出一个
+			// 光标宽度，闪烁时右侧文字跟着左右乱跳。
+			cx := 12 + inputLeftPad[key] + TextWidth(string(runes[scrollStart:caret]), 13, 400)
+			caretLayer = Box().St(St().AbsTL(cx, (h-caretH)/2).W(1.5).H(caretH).BgC(ColPrimary))
+		}
 	} else if value == "" {
 		content = Row(Text(placeholder).St(St().Text(13, 400, ColPlaceholder)))
 	} else {
@@ -520,15 +523,20 @@ func inputNodeOpt(key, value, placeholder string, password bool, h float32, flat
 			boxSt.BgC(ColBgSoft)
 		}
 	}
-	box := Stack(
+	boxChildren := []*Node{
 		Row(content).St(St().AbsFill().PadOnly(0, 12, 0, 12+inputLeftPad[key])).AlignTo(AlignCenter),
-	).St(boxSt)
+	}
+	if caretLayer != nil {
+		boxChildren = append(boxChildren, caretLayer)
+	}
+	box := Stack(boxChildren...).St(boxSt)
 
 	n := box.K(key)
 	// commit 把选区状态写回帧间存储并通知业务
 	commit := func() {
 		inputCaret[key] = sel.Caret
 		inputAnchor[key] = sel.Anchor
+		noteInputBlink(key)
 		value = sel.Text()
 		if onChange != nil {
 			onChange(value)
@@ -540,34 +548,10 @@ func inputNodeOpt(key, value, placeholder string, password bool, h float32, flat
 		// scrollX：左侧被滚出可视区的部分，命中坐标要补回来
 		return sel.IndexAtX(px-12-inputLeftPad[key]+scrollX, 13, 400)
 	}
-	n.OnClick = func() {
-		SetFocus(key)
-		// 刚拖选完的松手：OnClick 总会在 mouseup 后触发一次，不能在这里折叠选区
-		if inputDragged[key] {
-			inputDragged[key] = false
-			return
-		}
-		x, y := ClickPos()
-		sel.SetCaret(caretAtPoint(key, caretAt, x, y, sel.Caret), false)
-		commit()
-	}
-	// 按下即定位光标并从该点开始拖选（App 只在 OnDrag != nil 时建立拖拽目标）
-	n.OnPress = func() {
-		inputDragged[key] = false
-		// 按下即获焦：拖选过程中就要显示高亮（未聚焦只画纯文本）
-		SetFocus(key)
-		x, y := PressPos()
-		pos := caretAtPoint(key, caretAt, x, y, sel.Caret)
-		sel.Anchor, sel.Caret = pos, pos
-		commit()
-	}
-	n.OnDrag = func(x, _ float32) {
-		inputDragged[key] = true
-		sel.Caret = caretAt(x, 0)
-		sel.Clamp()
+	bindInputPointer(n, key, sel, caretAt, commit, func() {
 		inputCaret[key], inputAnchor[key] = sel.Caret, sel.Anchor
 		RequestRedraw()
-	}
+	})
 	n.OnChar = func(r rune) {
 		switch r {
 		case '\r', '\n', '\t':
@@ -745,7 +729,7 @@ func WrapInput(key, value, placeholder string, minH float32, onChange func(strin
 	if focused {
 		stroke = ColPrimary
 	}
-	showCaret := focused && int(AnimTime()*2)%2 == 0
+	showCaret := focused && inputCaretVisible(key)
 	comp := ComposingText()
 	compRunes := []rune(comp)
 	compCaret := ComposingCaret()
@@ -767,8 +751,6 @@ func WrapInput(key, value, placeholder string, minH float32, onChange func(strin
 					cells = append(cells, Text(string(compRunes[:compCaret])).St(St().Text(fontS, 400, ColText).BgC(ColBgSoft).R(3).CenterYOn()))
 					cells = append(cells, Text(string(compRunes[compCaret:])).St(St().Text(fontS, 400, ColText).BgC(ColHover).R(3).CenterYOn()))
 				})
-			} else {
-				cells = append(cells, Box().St(St().W(1.5).H(15).BgC(ColPrimary).MarXY(0.5, 0).CenterYOn()))
 			}
 			cells = append(cells, TextSegNodes(sel, caret, rg[1], fontS, 400, ColText, true)...)
 		default:
@@ -780,6 +762,21 @@ func WrapInput(key, value, placeholder string, minH float32, onChange func(strin
 		rowNodes = append(rowNodes, Row(cells...).St(St().H(lineH).AnimSlowOn()))
 	}
 
+	// 光标：绝对定位覆盖层，不占文本流宽度（闪烁时右侧文字不会左右抖）
+	if showCaret && comp == "" {
+		rg := rows[caretRow]
+		c0 := caret
+		if c0 < rg[0] {
+			c0 = rg[0]
+		}
+		if c0 > rg[1] {
+			c0 = rg[1]
+		}
+		cx := inputLeftPad[key] + TextWidth(string(runes[rg[0]:c0]), fontS, 400)
+		rowNodes = append(rowNodes, Box().St(St().AbsTL(cx, float32(caretRow)*lineH+(lineH-15)/2).
+			W(1.5).H(15).BgC(ColPrimary)))
+	}
+
 	box := Column(rowNodes...).St(St().Wp(100).MinHeight(minH).R(10).
 		BgC(ColInput).Stroke(1, stroke).FocusOn().PadOnly(padY, padX, padY, left))
 
@@ -788,6 +785,7 @@ func WrapInput(key, value, placeholder string, minH float32, onChange func(strin
 	commit := func() {
 		inputCaret[key] = sel.Caret
 		inputAnchor[key] = sel.Anchor
+		noteInputBlink(key)
 		value = sel.Text()
 		if onChange != nil {
 			onChange(value)
@@ -812,31 +810,10 @@ func WrapInput(key, value, placeholder string, minH float32, onChange func(strin
 	if caret < rowStart {
 		rowStart = caret
 	}
-	n.OnClick = func() {
-		SetFocus(key)
-		if inputDragged[key] {
-			inputDragged[key] = false
-			return
-		}
-		x, y := ClickPos()
-		sel.SetCaret(caretAtPoint(key, caretAt, x, y, sel.Caret), false)
-		commit()
-	}
-	n.OnPress = func() {
-		inputDragged[key] = false
-		SetFocus(key)
-		x, y := PressPos()
-		pos := caretAtPoint(key, caretAt, x, y, sel.Caret)
-		sel.Anchor, sel.Caret = pos, pos
-		commit()
-	}
-	n.OnDrag = func(x, y float32) {
-		inputDragged[key] = true
-		sel.Caret = caretAt(x, y)
-		sel.Clamp()
+	bindInputPointer(n, key, sel, caretAt, commit, func() {
 		inputCaret[key], inputAnchor[key] = sel.Caret, sel.Anchor
 		RequestRedraw()
-	}
+	})
 	n.OnChar = func(r rune) {
 		switch r {
 		case '\r', '\n', '\t':

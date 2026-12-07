@@ -480,6 +480,7 @@ func Textarea(key, value, placeholder string, height float32, onChange func(stri
 	inputKind[key] = 1
 	sel := inputTextSel(key, value)
 	textareaCaret[key] = sel.Caret
+	inputCaret[key] = sel.Caret
 	inputAnchor[key] = sel.Anchor
 	caret := sel.Caret
 
@@ -514,7 +515,8 @@ func Textarea(key, value, placeholder string, height float32, onChange func(stri
 		lineAt[i] = lineAt[i-1] + len([]rune(lines[i-1])) + 1
 	}
 
-	showCaret := focused && int(AnimTime()*2)%2 == 0
+	showCaret := focused && inputCaretVisible(key)
+	var caretLayer *Node
 	cells := make([]*Node, 0, shown)
 	if value == "" && !focused {
 		cells = append(cells, Row(Text(placeholder).St(St().Text(13, 400, ColPlaceholder))).St(St().H(lineH)))
@@ -528,10 +530,14 @@ func Textarea(key, value, placeholder string, height float32, onChange func(stri
 			if c > len(ln) {
 				c = len(ln)
 			}
-			rowCells := TextSegNodes(sel, base, base+c, 13, 400, ColText, true)
-			rowCells = append(rowCells, Box().St(St().W(1.5).H(16).BgC(ColPrimary).MarXY(0.5, 0)))
-			rowCells = append(rowCells, TextSegNodes(sel, base+c, base+len(ln), 13, 400, ColText, true)...)
+			rowCells := TextSegNodes(sel, base, base+len(ln), 13, 400, ColText, true)
+			if len(rowCells) == 0 {
+				rowCells = append(rowCells, Text(" ").St(St().Text(13, 400, ColText).CenterYOn()))
+			}
 			row = Row(rowCells...).St(St().H(lineH).AnimSlowOn()).AlignTo(AlignCenter)
+			// 光标走覆盖层：不进文本流，否则当前行文字被挤出一个光标宽度
+			caretLayer = Box().St(St().AbsTL(TextWidth(string(ln[:c]), 13, 400),
+				float32(i-top)*lineH+(lineH-16)/2).W(1.5).H(16).BgC(ColPrimary))
 		} else {
 			rowCells := TextSegNodes(sel, base, base+len(ln), 13, 400, ColText, true)
 			if len(rowCells) == 0 {
@@ -546,15 +552,24 @@ func Textarea(key, value, placeholder string, height float32, onChange func(stri
 	if focused {
 		stroke = ColPrimary
 	}
+	if caretLayer != nil {
+		cells = append(cells, caretLayer)
+	}
 	box := Stack(
 		Column(cells...).St(St().AbsTL(padX, padY)),
 	).St(St().Wp(100).H(height).R(10).BgC(ColInput).Stroke(1, stroke).FocusOn().Clipped())
 
 	n := box.K(key)
 	// set 统一回写状态与光标
+	//
+	// 注意必须同时写 inputCaret：inputTextSel 每帧用 inputCaret / inputAnchor 重建
+	// 选区状态，只写 textareaCaret 的话下一帧光标又回到「默认末尾」，
+	// 表现就是「点中间却把中间到末尾整段选中」。
 	set := func() {
 		textareaCaret[key] = sel.Caret
+		inputCaret[key] = sel.Caret
 		inputAnchor[key] = sel.Anchor
+		noteInputBlink(key)
 		if onChange != nil {
 			onChange(sel.Text())
 		}
@@ -565,32 +580,10 @@ func Textarea(key, value, placeholder string, height float32, onChange func(stri
 	caretAt := func(px, py float32) int {
 		return sel.IndexAtPoint(px-padX, py-padY+float32(top)*lineH, lineH, 13, 400)
 	}
-	n.OnClick = func() {
-		SetFocus(key)
-		if inputDragged[key] {
-			inputDragged[key] = false
-			return
-		}
-		x, y := ClickPos()
-		sel.SetCaret(caretAtPoint(key, caretAt, x, y, sel.Caret), false)
-		set()
-	}
-	n.OnPress = func() {
-		inputDragged[key] = false
-		// 按下即获焦：拖选过程中就要显示高亮（未聚焦只画纯文本）
-		SetFocus(key)
-		x, y := PressPos()
-		pos := caretAtPoint(key, caretAt, x, y, sel.Caret)
-		sel.Anchor, sel.Caret = pos, pos
-		set()
-	}
-	n.OnDrag = func(x, y float32) {
-		inputDragged[key] = true
-		sel.Caret = caretAt(x, y)
-		sel.Clamp()
-		textareaCaret[key], inputAnchor[key] = sel.Caret, sel.Anchor
+	bindInputPointer(n, key, sel, caretAt, set, func() {
+		textareaCaret[key], inputCaret[key], inputAnchor[key] = sel.Caret, sel.Caret, sel.Anchor
 		RequestRedraw()
-	}
+	})
 	n.OnChar = func(r rune) {
 		switch r {
 		case '\r', '\n':

@@ -9,8 +9,19 @@ package main
 import (
 	"fmt"
 
+	"github.com/2252688138/Guis/ui"
 	"github.com/2252688138/Guis/ui/softui"
 )
+
+// softIME softui → 平台输入法的桥：把输入框光标矩形转给 ui.App，
+// Windows 端再由 App 转给 Window.SetIMECompRect，候选框就跟着光标走。
+type softIME struct{}
+
+func (softIME) SetTextInputRect(x, y, w, h float32) {
+	if cur := ui.Current(); cur != nil {
+		cur.SetTextInputRect(x, y, w, h)
+	}
+}
 
 // softPal 把 galleryCPU 的调色板映射成 softui 主题，两套皮保持一致。
 func softPal(p pal) softui.Palette {
@@ -27,6 +38,7 @@ func softPal(p pal) softui.Palette {
 func (a *app) softCtx(p pal) *softui.Ctx {
 	if a.soft == nil {
 		a.soft = softui.New(a.surf, softPal(p))
+		a.soft.SetIMEHost(softIME{})
 	}
 	a.soft.SetPalette(softPal(p))
 	return a.soft

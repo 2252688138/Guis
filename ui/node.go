@@ -105,7 +105,9 @@ type Node struct {
 	// GestureOpts 手势回调（长按 / 滑动 / 拖动 / 捻合），见 Node.Gestures。
 	GestureOpts GestureOptions
 	// A11y 无障碍元数据（角色/名称/描述），当前仅用于导出与调试。
-	A11y    A11yInfo
+	A11y A11yInfo
+	// A11yChildren 子项语义导出（自绘容器用：Surface 挂立即模式控件列表）。
+	A11yChildren func() []A11yEntry
 	OnClick func()
 	// OnClickAt 带点击坐标（相对节点左上角）的点击回调，滑块等需要。
 	OnClickAt func(x, y float32)

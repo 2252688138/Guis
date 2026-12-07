@@ -98,6 +98,13 @@ func view() *ui.Node {
 	// 根节点不能直接就是 Surface 节点 —— 命中测试用节点布局框，
 	// 把画布包一层铺满窗口的 Column，画布节点才会拿到正确的布局框。
 	node := ui.SurfaceNode(g.surf, *ui.St().W(g.w).H(g.h))
+	// 无障碍：把 softui 的控件语义挂到画布节点上，A11ySnapshot 才读得到 Surface 内部。
+	node.SetA11yChildren(func() []ui.A11yEntry {
+		if g.soft == nil {
+			return nil
+		}
+		return g.soft.A11yEntries()
+	})
 	// 直接把节点级事件桥上画布回调：节点每帧重建、回调每帧重挂（代价可忽略），
 	// 比「画布未挂回调时才由绘制阶段补挂」稳定 —— 后者在每帧重建的树上会漏挂。
 	node.OnClickAt = func(x, y float32) {
@@ -383,6 +390,8 @@ func newApp() *app {
 		Persist: true,
 	})
 	a.surf.Animate(true) // 逐帧重绘（粒子 / 波形 / 悬停过渡都在动）
+	// 大图并行光栅：图片页 / 媒体页的大图采样按行分给多核（结果与串行逐字节一致）。
+	a.surf.SetParallelRaster(true)
 	// 局部失效：动画页在「无输入且持续动画」时只重画内容区。
 	// 标题栏 / 侧栏 / 状态栏不在脏区里，整块跳过光栅，单帧成本按内容区面积走。
 	a.surf.OnInvalidate(func(*ui.Surface, float32) (float32, float32, float32, float32, bool) {

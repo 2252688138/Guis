@@ -2320,7 +2320,13 @@ func CodeEditor(st *CodeEditorState) *Node {
 			e.ClearCursors()
 			e.SelectLine(line)
 		default:
-			e.TextClick(x, y, AltDown())
+			// 双击：全选整段（与输入框、多行输入保持一致）
+			if noteTextPress(e.Key, x, y) >= 2 {
+				e.ClearCursors()
+				e.SelectAll()
+			} else {
+				e.TextClick(x, y, AltDown())
+			}
 		}
 	}
 	n.OnDrag = func(x, y float32) { e.MouseDrag(x, y) }

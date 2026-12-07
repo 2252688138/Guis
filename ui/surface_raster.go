@@ -15,6 +15,8 @@ import (
 	"bytes"
 	"image"
 	"math"
+	"runtime"
+	"sync"
 
 	"github.com/2252688138/Guis/internal/gpu"
 	"github.com/2252688138/Guis/internal/text"
@@ -40,6 +42,10 @@ type surfaceBuf struct {
 
 	// dirty 脏矩形（设备像素，右 / 下开区间）；x1 <= x0 表示无脏区。
 	dirty [4]int
+
+	// par 大图块按行并行光栅（Surface.SetParallelRaster 打开）。
+	// 只作用在「像素行互不重叠」的图像采样循环上，不改变绘制顺序与结果。
+	par bool
 
 	// polyCov / polyXs 多边形填充的临时缓冲（波形 / 面积图每帧都调，避免每帧分配）。
 	polyCov []float32
@@ -1066,10 +1072,11 @@ func (b *surfaceBuf) drawImage(img image.Image, dst surfaceClip, src surfaceClip
 		}
 	}
 	baseX, baseY := float32(bd.Min.X), float32(bd.Min.Y)
-	for y := int(math.Floor(float64(ya))); y <= int(math.Ceil(float64(yb))); y++ {
+	// 逐行采样：把一行写成一个闭包，串行/并行两路共用同一份像素逻辑。
+	row := func(y int) {
 		cy := float32(y) + 0.5
 		if cy < ya || cy >= yb {
-			continue
+			return
 		}
 		sy := baseY + src.y0 + (cy-dst.y0)/dh*sh
 		for x := int(math.Floor(float64(xa))); x <= int(math.Ceil(float64(xb))); x++ {
@@ -1085,6 +1092,56 @@ func (b *surfaceBuf) drawImage(img image.Image, dst surfaceClip, src surfaceClip
 			b.blend(x, y, gpu.Paint{R: r, G: g, B: bl, A: a * opacity}, 1)
 		}
 	}
+	y0 := int(math.Floor(float64(ya)))
+	y1 := int(math.Ceil(float64(yb))) + 1
+	if b.par && y1-y0 >= surfaceParMinRows && (xb-xa)*(yb-ya) >= surfaceParMinPixels {
+		b.eachRowPar(y0, y1, row)
+		return
+	}
+	for y := y0; y < y1; y++ {
+		row(y)
+	}
+}
+
+// 并行光栅阈值：太小的图开了反而更慢（goroutine 调度比采样还贵）。
+const (
+	surfaceParMinPixels float32 = 96 * 96
+	surfaceParMinRows            = 24
+	surfaceParMaxWorkers         = 8
+)
+
+// eachRowPar 把 [y0, y1) 按行切给多个 goroutine：每行只写自己的像素，互不重叠。
+func (b *surfaceBuf) eachRowPar(y0, y1 int, row func(int)) {
+	workers := runtime.GOMAXPROCS(0)
+	if workers > surfaceParMaxWorkers {
+		workers = surfaceParMaxWorkers
+	}
+	if workers < 2 || y1-y0 < surfaceParMinRows {
+		for y := y0; y < y1; y++ {
+			row(y)
+		}
+		return
+	}
+	chunk := (y1 - y0 + workers - 1) / workers
+	var wg sync.WaitGroup
+	for w := 0; w < workers; w++ {
+		a := y0 + w*chunk
+		end := a + chunk
+		if a >= y1 {
+			break
+		}
+		if end > y1 {
+			end = y1
+		}
+		wg.Add(1)
+		go func(a, end int) {
+			defer wg.Done()
+			for y := a; y < end; y++ {
+				row(y)
+			}
+		}(a, end)
+	}
+	wg.Wait()
 }
 
 // surfaceTexel 取源像素（直通道 0..1）：*image.RGBA 为预乘，需还原。

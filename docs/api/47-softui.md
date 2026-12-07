@@ -312,7 +312,8 @@ go test ./cmd/galleryCPU -bench GCPU -benchtime 40x   # 整窗界面（1166×766
 | 触摸 | 同上（安卓触摸走节点的 `OnTouch` / `OnDrag`） | 手指拖动可直接驱动 softui 指针 |
 | 滚轮 | `Node.OnScroll` → `Ctx.OnWheel(dy)` | 正数向上；`Table` / `List` / `Terminal` / `CodeEditor` 各自维护内部偏移 |
 | 键盘 | `App.SetOnChar` / `App.SetOnTextInput` → `Ctx.OnKey(KeyEvent)` | Surface 节点不参与节点焦点，必须走全局字符回调（见 §7） |
-| 输入法 | `Ctx.SetComposing` + `App.SetTextInputRect` | 组字预览画在光标处并带下划线；候选框定位目前只在 win32（ImmSetCompositionWindow） |
+| 输入法 | `Ctx.SetComposing` + `Ctx.SetTextInputRect`（宿主经 `softui.IMEHost` 转 `App.SetTextInputRect`） | 组字预览画在光标处并带下划线；候选框定位在 win32（ImmSetCompositionWindow），其它平台用内嵌候选条 `SetCandidates` 兜底 |
+| 键盘焦点 | `Ctx.OnKey` + 内建 Tab 链（`SkipFocus` / `OwnTab` / `FocusNext`） | 焦点环只在键盘操作后显示；输入框不吞 Tab，编辑器 / 终端声明 `OwnTab` 自己吃 |
 | 剪贴板 / 拖放 | `ui.ClipboardText` / `ClipboardSetText`、`Node.OnDrop` | 组件库本身不含剪贴板，由宿主接；wasm 端读剪贴板为空，只能写 |
 
 ### 12.3 视觉与文字
@@ -326,12 +327,41 @@ go test ./cmd/galleryCPU -bench GCPU -benchtime 40x   # 整窗界面（1166×766
 
 | 项 | 现状 |
 |---|---|
-| GPU 加速 | 没有。单线程纯 CPU 光栅，多核不会自动加速；`Surface` 本身非并发安全（要分块并发得自己加锁/分画布） |
-| 硬件合成 | 没有。半透明叠层越多越慢，靠脏区与提前合图 |
-| 系统无障碍语义 | 没有。`KSurface` 在 a11y 检查里只被识别成一个 surface 节点，读屏软件拿不到子控件 |
-| Tab 焦点链 | 没有。softui 的焦点由宿主通过点击 / `FocusOn` 指定 |
-| 系统级 IME 候选框 | 仅 win32 定位；其它平台组字预览照常，候选框位置由系统决定 |
-| 原生滚动条 / 菜单 / 文件对话框 | 不在组件库内，需要时用 `ui` 的对应 API（GPU 节点或系统调用） |
+| GPU 加速 | 仍无 GPU 路线；但**大图块光栅已支持按行分给多核**：`Surface.SetParallelRaster(true)`（默认关，结果与串行逐字节一致，见 `TestParallelRasterMatchesSerial`）。其余绘制命令仍是单线程，`Surface` 本身非并发安全 |
+| 硬件合成 | 没有（无 GPU 上下文）。半透明叠层越多越慢，靠脏区与提前合图 |
+| 系统无障碍语义 | 组件库侧**已补齐**：每帧导出 `Ctx.A11yTree()`（role / name / value / rect / focused / action），`Ctx.A11yHit(x,y)` 命中、`Ctx.A11yInvoke(id)` 程序化激活；挂到画布节点 `node.SetA11yChildren(...)` 后 `ui.A11ySnapshot()` 能读到 Surface 的内部控件。**仍未做**：Windows IAccessible/UIA、Linux AT-SPI 等系统级 Provider（要平台层写 COM/DBus），读屏软件暂时还拿不到 |
+| Tab 焦点链 | **已内建**。顺序取自上一帧命中区（= 绘制顺序），`Tab` / `Shift+Tab` 循环、`Esc` 清焦点、`Enter` / 空格 等价点击焦点控件；焦点环只在键盘操作后显示。API：`Ctx.SetFocusable` 语义由命中区自动生效，`Ctx.SkipFocus(id)` 排除、`Ctx.OwnTab(id)` 声明自己吃 Tab、`Ctx.FocusNext/FocusPrev`、`Ctx.FocusID()`、`Ctx.FocusRing(r)`、`Ctx.KeyboardNav()` |
+| 系统级 IME 候选框 | 定位**已接线**：输入框 / 终端 / 编辑器聚焦时每帧 `Ctx.SetTextInputRect(r)`，宿主实现 `softui.IMEHost` 转 `App.SetTextInputRect` → win32 `ImmSetCompositionWindow`。非 win32 或没接宿主时用内嵌候选条兜底：`Ctx.SetCandidates([]string)` + `Ctx.SetOnCandidatePick(func(int))`，自绘浮层、可点选、参与 a11y 导出 |
+| 原生滚动条 / 菜单 / 文件对话框 | 菜单走自绘（跨平台一致）：`Ctx.PopupMenu(id, anchor, items, &open, onPick)`；文件对话框是薄封装：`softui.PickFile` / `PickFiles` / `SaveFile` / `PickFolder`（内部走 `ui.OpenFileDialog` 等，平台不支持时返回空/false，不 panic） |
+
+### 12.5 焦点链 / 输入法 / 无障碍 接入清单
+
+```go
+// 1) 焦点链：默认所有登记了命中区的控件都在链上，装饰性区域要排除
+c.SkipFocus("deco")
+c.OwnTab("editor")          // 自绘控件自己消费 Tab（编辑器缩进）
+c.FocusNext()               // 也可以程序化移动
+if c.KeyboardNav() { ... }  // 焦点环是否该显示
+
+// 2) 输入法：宿主实现 IMEHost（逻辑像素）
+type imeBridge struct{ app *ui.App }
+func (b imeBridge) SetTextInputRect(x, y, w, h float32) { b.app.SetTextInputRect(x, y, w, h) }
+c.SetIMEHost(imeBridge{a})
+c.SetCandidates([]string{"你好", "尼号"})   // 非 win32 兜底候选条
+c.SetOnCandidatePick(func(i int) { ... })
+
+// 3) 无障碍：内置控件已自动登记；自定义控件补一句
+c.A11y("my-btn", ui.A11yButton, "自定义按钮", "")
+for _, it := range c.A11yTree() { fmt.Println(it.Role, it.Name, it.Rect) }
+c.A11yInvoke("my-btn")      // 等价于点击（下一帧生效）
+```
+
+Surface 面板挂 a11y 子项（`cmd/galleryCPU/main.go` 已示范）：
+
+```go
+node := ui.SurfaceNode(surf, *ui.St().W(w).H(h))
+node.SetA11yChildren(func() []ui.A11yEntry { return g.soft.A11yEntries() })
+```
 
 ## 13. 验证
 

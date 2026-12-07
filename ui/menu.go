@@ -351,7 +351,10 @@ type panelState struct {
 // menuPanelNode 构建一块面板；子菜单面板作为绝对定位子节点叠在同一 Stack 内，
 // 因此子菜单坐标只需相对本面板计算。
 func menuPanelNode(st *MenuBarState, items []MenuItem, width float32, depth int, path []int) *Node {
-	col := Column().St(St().W(width).Padding(menuPad).GapOf(menuGap).R(12).
+	// 面板必须显式给高：holder（见下方）为了命中测试会撑到子菜单的占位范围，
+	// 而 Stack 会把「没设高」的子项拉伸到容器高度——子菜单一长，父面板背景
+	// 就跟着被拉到子菜单底部，多出一截空白。
+	col := Column().St(St().W(width).H(menuHeight(items)).Padding(menuPad).GapOf(menuGap).R(12).
 		BgC(ColPanel).Stroke(1, ColStroke).Shadow(28, 12, 0, "rgba(0,0,0,0.55)"))
 	// 面板自身（行间空隙 / 内边距）也算“在菜单内”，避免移向内边距时误计时
 	col.K("menupanel-" + strconv.Itoa(depth)).OnHoverEvt(func(h bool) {
@@ -361,7 +364,7 @@ func menuPanelNode(st *MenuBarState, items []MenuItem, width float32, depth int,
 		}
 		st.leave()
 	})
-	holder := Stack(col).St(St().W(width))
+	holder := Stack(col)
 	// rowTop[i] 第 i 项相对面板顶部的偏移（含 padding 与分隔线）
 	rowTop := make([]float32, len(items))
 	cy := float32(menuPad)
@@ -434,7 +437,66 @@ func menuPanelNode(st *MenuBarState, items []MenuItem, width float32, depth int,
 			holder.Add(sub)
 		}
 	}
+	// holder 的 Frame 必须把绝对定位的子菜单一起包进去：命中测试在节点这一层按
+	// 各自 Frame 判断，点落在框外就整棵子树被剪掉——子菜单画得出来、却点不动
+	// （gallery 的 视图 → 主题 → 浅色 一直没反应，就是踩的这个坑）。
+	ew, eh := menuPanelExtent(st, items, width, depth)
+	holder.St(St().W(ew).H(eh))
+	// 撑大后的空白区仍是“菜单内”：点一下要照旧收起菜单（原先由整块遮罩负责）。
+	holder.Tap(func() {
+		st.Close()
+		RequestRedraw()
+	})
 	return holder
+}
+
+// menuHeight 面板高度：上下内边距 + 各项高度 + 项间隔。
+func menuHeight(items []MenuItem) float32 {
+	h := float32(menuPad * 2)
+	for i, it := range items {
+		if i > 0 {
+			h += menuGap
+		}
+		if it.Separator {
+			h += menuSepH
+		} else {
+			h += menuRowH
+		}
+	}
+	return h
+}
+
+// menuPanelExtent 面板连同各级已展开子菜单的占位宽高（相对本面板左上角）。
+func menuPanelExtent(st *MenuBarState, items []MenuItem, width float32, depth int) (float32, float32) {
+	w, h := width, menuHeight(items)
+	if st == nil || len(st.Sub) <= depth {
+		return w, h
+	}
+	si := st.Sub[depth]
+	if si < 0 || si >= len(items) || len(items[si].Children) == 0 {
+		return w, h
+	}
+	subW, subH := menuPanelExtent(st, items[si].Children, menuWidth(items[si].Children), depth+1)
+	if sw := width + 4 + subW; sw > w {
+		w = sw
+	}
+	if sh := menuRowTop(items, si) - menuPad + subH; sh > h {
+		h = sh
+	}
+	return w, h
+}
+
+// menuRowTop 第 i 项相对面板顶部的偏移（含内边距与分隔线，与 menuPanelNode 一致）。
+func menuRowTop(items []MenuItem, i int) float32 {
+	cy := float32(menuPad)
+	for k := 0; k < i && k < len(items); k++ {
+		if items[k].Separator {
+			cy += menuSepH + menuGap
+			continue
+		}
+		cy += menuRowH + menuGap
+	}
+	return cy
 }
 
 // menuRowNode 单个菜单项。

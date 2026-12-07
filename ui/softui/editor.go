@@ -248,6 +248,11 @@ func (c *Ctx) CodeEditor(id string, r ui.RectF, st *CodeState, onAction func(nam
 
 	// ---- 键盘 ----
 	changed := false
+	if strings.HasPrefix(c.focus, id) {
+		c.OwnTab(id)              // 代码编辑器吃掉 Tab（缩进），不进焦点链
+		c.SetTextInputRect(view)  // 输入法候选框贴着编辑区
+	}
+	c.a11y(id, ui.A11yTextField, "editor", "")
 	if strings.HasPrefix(c.focus, id) && !c.keysOn {
 		c.keysOn = true
 		st.Lines, st.Line, st.Col, changed = codeKeys(st, c.keys)

@@ -103,16 +103,38 @@ type Ctx struct {
 	fonts  map[fontKey]*text.Font
 	// composing 输入法组字中的预览串（画在光标处，上屏后清空）
 	composing string
+
+	// 焦点链（见 focus.go）。
+	keyNav     bool
+	focusOrder []string
+	focusSkip  map[string]bool
+	tabOwned   map[string]bool
+	seenIDs    map[string]bool
+	// pendingInvoke 程序化激活（无障碍 / 自动化）待结算的控件 ID。
+	pendingInvoke string
+
+	// 输入法接线（见 ime.go）。
+	imeHost  IMEHost
+	imeRect  ui.RectF
+	imeValid bool
+	cand     []string
+	candPick func(int)
+
+	// 无障碍语义（见 a11y.go）。
+	a11yMeta map[string]a11yMeta
+	a11ySnap []A11yItem
 }
 
 // New 创建上下文；pal 留空表示深色配色。
 func New(s *ui.Surface, pal ...Palette) *Ctx {
 	c := &Ctx{
 		S: s, Scale: ui.UIScale(),
-		edits:  make(map[string]*editState, 8),
-		scroll: make(map[string]float32, 8),
-		fonts:  make(map[fontKey]*text.Font, 16),
+		edits:    make(map[string]*editState, 8),
+		scroll:   make(map[string]float32, 8),
+		fonts:    make(map[fontKey]*text.Font, 16),
+		a11yMeta: make(map[string]a11yMeta, 32),
 	}
+	c.initFocus()
 	if len(pal) > 0 {
 		c.Pal = pal[0]
 	} else {
@@ -236,6 +258,14 @@ func (c *Ctx) BeginFrame(dt float32) {
 		c.pendingUp = false
 		c.actID = ""
 	}
+	// 焦点链 / 候选条点选 / 程序化激活都要在控件绘制之前结算。
+	c.buildFocusOrder()
+	if c.pendingInvoke != "" {
+		c.click, c.hasPl, c.actID = c.pendingInvoke, true, c.pendingInvoke
+		c.pendingInvoke = ""
+	}
+	c.handleCandidateClick()
+	c.handleNavKeys()
 	c.hotID = ""
 	if c.inside {
 		c.hotID = c.hitAt(c.prev, c.mx, c.my)
@@ -255,6 +285,11 @@ func (c *Ctx) BeginFrame(dt float32) {
 
 // EndFrame 结束一帧（键盘队列与滚轮量消费完毕即丢弃，避免下一帧重复处理）。
 func (c *Ctx) EndFrame() {
+	// 帧末收尾：焦点环 → 候选条 → 无障碍快照 → 输入法上报。
+	c.drawFocusRing()
+	c.drawCandidates()
+	c.snapshotA11y()
+	c.flushIME()
 	c.keys = c.keys[:0]
 	c.wheel = 0
 }

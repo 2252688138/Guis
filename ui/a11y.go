@@ -94,6 +94,21 @@ type A11yEntry struct {
 	Name  string
 	Desc  string
 	Focus bool
+	// Value 当前值（输入框文本、滑块数值等；自绘控件导出时填）。
+	Value string
+	// Rect 控件矩形（逻辑像素；零值表示未知，自绘控件导出时填）。
+	Rect RectF
+}
+
+// SetA11yChildren 给节点挂「子项语义导出」回调。
+//
+// 自绘容器（Surface / 立即模式组件库）没有子节点，靠这个回调把内部控件
+// 报给 A11ySnapshot，读屏/自动化才能读到 Surface 里面到底是什么。
+func (n *Node) SetA11yChildren(fn func() []A11yEntry) *Node {
+	if n != nil {
+		n.A11yChildren = fn
+	}
+	return n
 }
 
 // A11ySnapshot 按先序导出界面中的无障碍节点（无名无角色的节点跳过）。
@@ -119,6 +134,9 @@ func a11yTreeOf(a *App) []A11yEntry {
 				Desc:  n.A11y.Desc,
 				Focus: n.Key != "" && n.Key == a.focusKey,
 			})
+		}
+		if n.A11yChildren != nil {
+			out = append(out, n.A11yChildren()...)
 		}
 		for _, c := range n.Children {
 			walk(c)

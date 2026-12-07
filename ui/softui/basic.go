@@ -40,6 +40,7 @@ const (
 // Button 按钮，返回本帧是否被点击。
 func (c *Ctx) Button(id string, r ui.RectF, label string, kind ButtonKind) bool {
 	hov := c.area(id, r)
+	c.a11y(id, ui.A11yButton, label, "")
 	clicked := c.hit(id)
 	down := c.pressed(id)
 	p := c.Pal
@@ -78,6 +79,7 @@ func (c *Ctx) Button(id string, r ui.RectF, label string, kind ButtonKind) bool 
 // IconButton 方形图标按钮（图标用字符，例如 "+" "×" "⚙"）。
 func (c *Ctx) IconButton(id string, r ui.RectF, glyph string, active bool) bool {
 	hov := c.area(id, r)
+	c.a11y(id, ui.A11yButton, glyph, "")
 	clicked := c.hit(id)
 	p := c.Pal
 	rad := clampF(r.H*0.28, 4, 10)
@@ -100,10 +102,14 @@ func (c *Ctx) Switch(id string, x, y float32, on *bool) bool {
 	const w, h float32 = 44, 24
 	r := ui.Rect(x, y, w, h)
 	hov := c.area(id, r)
+	c.a11y(id, ui.A11ySwitch, "", "off")
 	changed := false
 	if c.hit(id) && on != nil {
 		*on = !*on
 		changed = true
+	}
+	if on != nil && *on {
+		c.a11y(id, ui.A11ySwitch, "", "on")
 	}
 	p := c.Pal
 	track := p.Border
@@ -125,6 +131,10 @@ func (c *Ctx) Switch(id string, x, y float32, on *bool) bool {
 // SwitchRow 带标题 / 副标题的开关行（自助设置面板常用），返回本帧是否被切换。
 func (c *Ctx) SwitchRow(id, title, sub string, r ui.RectF, on *bool) bool {
 	hov := c.area(id, r)
+	c.a11y(id, ui.A11ySwitch, title, "off")
+	if on != nil && *on {
+		c.a11y(id, ui.A11ySwitch, title, "on")
+	}
 	changed := false
 	if c.hit(id) && on != nil {
 		*on = !*on
@@ -154,10 +164,14 @@ func (c *Ctx) switchAt(id string, x, y float32, on *bool) bool {
 	const w, h float32 = 44, 24
 	r := ui.Rect(x, y, w, h)
 	hov := c.area(id, r)
+	c.a11y(id, ui.A11ySwitch, "", "off")
 	changed := false
 	if c.hit(id) && on != nil {
 		*on = !*on
 		changed = true
+	}
+	if on != nil && *on {
+		c.a11y(id, ui.A11ySwitch, "", "on")
 	}
 	p := c.Pal
 	track := p.Border
@@ -181,6 +195,7 @@ func (c *Ctx) Checkbox(id, label string, x, y float32, on *bool) bool {
 	box := float32(18)
 	r := ui.Rect(x, y, box+8+float32(len([]rune(label)))*8, box)
 	hov := c.area(id, r)
+	c.a11y(id, ui.A11yCheckBox, label, "")
 	changed := false
 	if c.hit(id) && on != nil {
 		*on = !*on
@@ -244,6 +259,7 @@ func (c *Ctx) Slider(id string, r ui.RectF, v *float32, lo, hi float32) bool {
 	hov := c.area(id, r)
 	p := c.Pal
 	pad := float32(9)
+	c.a11y(id, ui.A11ySlider, "", "")
 	cy := r.Y + r.H/2
 	track := ui.Rect(r.X+pad, cy-2.5, r.W-2*pad, 5)
 	if track.W < 6 {

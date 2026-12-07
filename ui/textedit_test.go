@@ -78,6 +78,8 @@ func TestInputDragSelect(t *testing.T) {
 	press.OnPress()
 
 	// 模拟拖动到靠右位置：光标右移、锚点留在起点，形成选区
+	// （拖选阈值按窗口坐标比较：先把鼠标也移过去，模拟真实拖动）
+	a.mouseX, a.mouseY = in.Frame.X+in.Frame.W-20, in.Frame.Y+6
 	if n := findKey(root, "t-drag"); n != nil && n.OnDrag != nil {
 		n.OnDrag(in.Frame.W-6, 6)
 	}

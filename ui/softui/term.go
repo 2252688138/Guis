@@ -307,6 +307,11 @@ func (c *Ctx) Terminal(id string, r ui.RectF, st *TermState, onRun func(cmd stri
 	pw, _ := c.Measure("$ ", fs, 600)
 	tx += pw
 	focused := strings.HasPrefix(c.focus, id)
+	if focused {
+		c.OwnTab(id)                 // Tab 不参与焦点链，留给终端补全
+		c.SetTextInputRect(inRow)    // 候选框要贴着输入行
+	}
+	c.a11y(id, ui.A11yTextField, "terminal", st.Input)
 	rs := []rune(st.Input)
 	if st.Caret > len(rs) {
 		st.Caret = len(rs)

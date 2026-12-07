@@ -179,6 +179,7 @@ type Surface struct {
 	clipBase    int    // 局部帧压入裁剪前的栈深度（收尾时兜底弹回）
 	tailHold    bool   // 上一帧是局部帧：下一个整幅帧要整幅擦除，避免残留叠影
 	skip        bool   // 本帧跳过重绘（业务侧限帧：不擦除、不上传、绘制全丢弃）
+	par         bool   // 大图块按行并行光栅（SetParallelRaster）
 
 	last  time.Time
 	stats SurfaceStats
@@ -226,6 +227,7 @@ func (s *Surface) ensure() {
 	dw, dh := s.deviceSize()
 	if s.buf == nil || s.buf.w != dw || s.buf.h != dh {
 		s.buf = newSurfaceBuf(dw, dh)
+		s.buf.par = s.par
 		s.upValid = false
 	}
 }
@@ -254,6 +256,24 @@ func (s *Surface) DeviceSize() (w, h int) { return s.deviceSize() }
 
 // Scale 设备像素倍率。
 func (s *Surface) Scale() float32 { return s.scale }
+
+// SetParallelRaster 开关「大图块按行并行光栅」（默认关闭）。
+//
+// 只作用于大图像（像素面积 ≥ 96×96 且行数 ≥ 24）的逐像素采样：按行切给多个
+// goroutine，每行只写自己的像素行，像素结果与串行完全一致（有回归测试逐字节比对）。
+// 小图、文字、矢量图元不走这条路；绘制调用顺序不变，不影响叠层语义。
+//
+// 软链式立即模式库（softui 等）的回调状态更新与它无关：并行只发生在单个图元的像素循环里。
+func (s *Surface) SetParallelRaster(on bool) *Surface {
+	s.par = on
+	if s.buf != nil {
+		s.buf.par = on
+	}
+	return s
+}
+
+// ParallelRaster 并行光栅是否开启。
+func (s *Surface) ParallelRaster() bool { return s.par }
 
 // Resize 改逻辑尺寸（下一帧重建缓冲）。
 func (s *Surface) Resize(w, h int) {
