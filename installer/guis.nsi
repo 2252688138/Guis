@@ -374,6 +374,17 @@ Section "主程序" SEC_MAIN
         !endif
     !endif
 
+    ; 可选：内置 APK 加固工具包（build-deepseek.ps1 传 /DJIAGU_DIR=<dist\jiagu>）
+    ; 释放到 $INSTDIR\jiagu，程序启动时由 hardening.FindJiaguJar 自动发现 pack.jar，
+    ; 面板「加固混淆」与 hardening_operation 工具即可免手选 jar。
+    !ifdef JIAGU_DIR
+        !if /FileExists "${JIAGU_DIR}\pack.jar"
+            SetOutPath "$INSTDIR\jiagu"
+            File /r "${JIAGU_DIR}\*"
+            SetOutPath "$INSTDIR"
+        !endif
+    !endif
+
     !ifdef TOOLS_DIR
         SetOutPath "$INSTDIR"
         !if /FileExists "${TOOLS_DIR}\rg.exe"

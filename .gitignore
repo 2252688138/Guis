@@ -33,8 +33,12 @@ rsrc_windows_*.syso.bak
 .workflow/
 .trae/
 .claude/
+.deepseek/
 .idea/
 .vscode/
+
+# 本地私有构建脚本（依赖未入库的 cmd/deepseek）
+/build-deepseek.ps1
 
 # 私密信息（密钥 / 命令记录）
 命令.text
