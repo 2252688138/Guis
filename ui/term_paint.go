@@ -102,6 +102,7 @@ func (a *App) paintTerm(n *Node, r geom.Rect) {
 	a.r.Rect(gpu.Shape{Rect: r, Fill: theme.Bg})
 
 	st.mu.Lock()
+	st.lastPaintFrame = a.frameCount
 	sc := st.sc
 	if sc == nil {
 		st.mu.Unlock()

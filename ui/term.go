@@ -224,6 +224,9 @@ type TermState struct {
 
 	viewW, viewH float32
 	cellW, cellH float32
+	// lastPaintFrame 上次绘制时的帧号：Terminal() 据此识别「切页后重新显示」，
+	// 重新显示时贴底（否则视口停在历史，只在贴底时绘制的光标就“不见了”）。
+	lastPaintFrame int
 }
 
 // NewTermState 创建终端状态（默认 80×24，回看 2000 行）。
@@ -524,6 +527,22 @@ func (t *TermState) ScrollLines(n int) {
 // ScrollBottom 回到最新输出。
 func (t *TermState) ScrollBottom() { t.ScrollLines(-1 << 20) }
 
+// markPainted 记录本次绘制的帧号（Terminal 据此判断是否刚从其它页面切回来）。
+func (t *TermState) markPainted(frame int) {
+	t.mu.Lock()
+	t.lastPaintFrame = frame
+	t.mu.Unlock()
+}
+
+// reappeared 距上次绘制是否已隔了 gap 帧以上（切页 / 面板折叠后重新出现）。
+// 呈现时每帧都会 markPainted，所以正常情况下差值不会超过 1。
+func (t *TermState) reappeared(frame, gap int) bool {
+	t.mu.Lock()
+	last := t.lastPaintFrame
+	t.mu.Unlock()
+	return last > 0 && frame > last+gap
+}
+
 // ScrollOffset 当前回看偏移（行，0 = 贴底）。
 func (t *TermState) ScrollOffsetLines() int {
 	t.mu.Lock()
@@ -640,6 +659,11 @@ func (t *TermState) Paste() bool {
 func (t *TermState) send(p []byte) {
 	if len(p) == 0 || t.OnData == nil {
 		return
+	}
+	// 输入即贴底：在回看历史时按下任何键都回到最新输出（xterm / Windows Terminal
+	// 的行为）。否则命令回显在底部、视口停在历史里，光标（只在贴底时绘制）看不见。
+	if t.ScrollOffsetLines() > 0 {
+		t.ScrollBottom()
 	}
 	buf := make([]byte, len(p))
 	copy(buf, p)
@@ -1026,6 +1050,12 @@ func Terminal(st *TermState) *Node {
 		return nil
 	}
 	st.ensure()
+	if app := currentApp.Load(); app != nil && st.reappeared(app.frameCount, 3) {
+		// 从其它页面切回来：视图贴底。
+		// 切页期间终端不绘制，回看偏移会停在离开前的位置，而光标只在贴底时绘制，
+		// 于是“切回来输入内容，光标却不在最后一行”。
+		st.ScrollBottom()
+	}
 	if st.Key == "" {
 		st.Key = "terminal"
 	}
